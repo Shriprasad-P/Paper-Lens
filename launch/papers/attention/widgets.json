@@ -1,0 +1,122 @@
+{
+  "chapter_03_how_it_works": [
+    {
+      "kind": "equation_walker",
+      "latex": "\\mathrm{Attention}(Q, K, V) = \\mathrm{softmax}\\left(\\frac{QK^T}{\\sqrt{d_k}}\\right)V",
+      "explanation": "Compares every query with every key, turns the results into weights, and uses the weights to add up the values.",
+      "purpose": "This is how the model decides how much each position should draw on every other position.",
+      "terms": [
+        {
+          "symbol": "Q",
+          "meaning": "the queries, packed together into one matrix so they can all be handled at once",
+          "evidence_ids": [
+            "doc_62a1a77733fc8fcd__ev_0040"
+          ]
+        },
+        {
+          "symbol": "K",
+          "meaning": "the keys. Each query is compared with every key using a dot product",
+          "evidence_ids": [
+            "doc_62a1a77733fc8fcd__ev_0039"
+          ]
+        },
+        {
+          "symbol": "V",
+          "meaning": "the values. The output is a weighted sum of these",
+          "evidence_ids": [
+            "doc_62a1a77733fc8fcd__ev_0034",
+            "doc_62a1a77733fc8fcd__ev_0038"
+          ]
+        },
+        {
+          "symbol": "d_k",
+          "meaning": "the size of each query and key. Dividing by its square root keeps the dot products from growing so large that softmax gives extremely small gradients",
+          "evidence_ids": [
+            "doc_62a1a77733fc8fcd__ev_0045"
+          ]
+        }
+      ],
+      "evidence_ids": [
+        "doc_62a1a77733fc8fcd__ev_0039",
+        "doc_62a1a77733fc8fcd__ev_0040"
+      ]
+    },
+    {
+      "kind": "attention_demo",
+      "evidence_ids": [
+        "doc_62a1a77733fc8fcd__ev_0039"
+      ]
+    }
+  ],
+  "chapter_05_evidence": [
+    {
+      "kind": "results_explorer",
+      "table_id": "table_2_bleu",
+      "caption": "BLEU scores from Table 2 of the paper. Higher is better. A blank cell means the paper gives no score.",
+      "headers": [
+        "Model",
+        "English to German",
+        "English to French"
+      ],
+      "rows": [
+        [
+          "ByteNet",
+          "23.75",
+          ""
+        ],
+        [
+          "Deep-Att + PosUnk",
+          "",
+          "39.2"
+        ],
+        [
+          "GNMT + RL",
+          "24.6",
+          "39.92"
+        ],
+        [
+          "ConvS2S",
+          "25.16",
+          "40.46"
+        ],
+        [
+          "MoE",
+          "26.03",
+          "40.56"
+        ],
+        [
+          "Deep-Att + PosUnk Ensemble",
+          "",
+          "40.4"
+        ],
+        [
+          "GNMT + RL Ensemble",
+          "26.30",
+          "41.16"
+        ],
+        [
+          "ConvS2S Ensemble",
+          "26.36",
+          "41.29"
+        ],
+        [
+          "Transformer (base model)",
+          "27.3",
+          "38.1"
+        ],
+        [
+          "Transformer (big)",
+          "28.4",
+          "41.8"
+        ]
+      ],
+      "numeric_columns": [
+        1,
+        2
+      ],
+      "evidence_ids": [
+        "doc_62a1a77733fc8fcd__ev_0522"
+      ]
+    }
+  ]
+}

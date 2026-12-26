@@ -1,0 +1,245 @@
+{
+  "slug": "fixture",
+  "arxivId": "1706.03762",
+  "arxivUrl": "https://arxiv.org/abs/1706.03762",
+  "title": "Attention Is All You Need",
+  "authors": [
+    "Ashish Vaswani",
+    "Noam Shazeer",
+    "Niki Parmar"
+  ],
+  "writerModel": "fixture-writer",
+  "checkerModel": "fixture-checker",
+  "reviewedBy": "Test Reviewer",
+  "reviewedAt": "2026-12-23",
+  "chapters": [
+    {
+      "id": "chapter_00_big_picture",
+      "kind": "BIG_PICTURE",
+      "title": "The big picture",
+      "simple": [
+        {
+          "text": "The Transformer is a translation model that reads all the words together instead of one at a time.",
+          "sourceIds": [
+            "s1"
+          ]
+        },
+        {
+          "text": "That lets much more of the work happen in parallel.",
+          "sourceIds": [
+            "s2"
+          ]
+        }
+      ],
+      "technical": [
+        {
+          "text": "The architecture dispenses with recurrence and convolutions and relies on self-attention.",
+          "sourceIds": [
+            "s1"
+          ]
+        }
+      ],
+      "takeaway": {
+        "text": "Attention alone is enough to build a strong translation model.",
+        "sourceIds": [
+          "s1"
+        ]
+      },
+      "keyPoints": [
+        {
+          "text": "It trains in less time than earlier models.",
+          "sourceIds": [
+            "s2"
+          ]
+        }
+      ],
+      "analogy": "Like spreading a letter out on a table instead of reading it through a keyhole.",
+      "diagram": null,
+      "steps": [],
+      "glossary": [
+        {
+          "term": "self-attention",
+          "definition": "Relating different positions of one sequence to each other.",
+          "origin": "PAPER",
+          "evidence_ids": [
+            "s3"
+          ]
+        },
+        {
+          "term": "translation model",
+          "definition": "A program that turns text in one language into another.",
+          "origin": "GENERAL_KNOWLEDGE",
+          "evidence_ids": []
+        }
+      ],
+      "widgets": []
+    },
+    {
+      "id": "chapter_03_how_it_works",
+      "kind": "HOW_IT_WORKS",
+      "title": "How it works",
+      "simple": [
+        {
+          "text": "Each word is compared with every other word to decide which ones matter.",
+          "sourceIds": [
+            "s3"
+          ]
+        }
+      ],
+      "technical": [
+        {
+          "text": "Scaled dot-product attention divides the dot products by the square root of the key dimension.",
+          "sourceIds": [
+            "s4"
+          ]
+        }
+      ],
+      "takeaway": {
+        "text": "Every word can look at every other word.",
+        "sourceIds": [
+          "s3"
+        ]
+      },
+      "keyPoints": [],
+      "analogy": null,
+      "diagram": {
+        "type": "FLOW",
+        "title": "How it works",
+        "nodes": [
+          {
+            "id": "a",
+            "label": "Read the words",
+            "description": null,
+            "role": null,
+            "evidence_ids": [],
+            "inferred": true,
+            "related_equation_ids": [],
+            "related_figure_ids": []
+          },
+          {
+            "id": "b",
+            "label": "Compare each pair",
+            "description": null,
+            "role": null,
+            "evidence_ids": [],
+            "inferred": true,
+            "related_equation_ids": [],
+            "related_figure_ids": []
+          }
+        ],
+        "edges": [
+          {
+            "id": "edge_000",
+            "source": "a",
+            "target": "b",
+            "label": null,
+            "evidence_ids": [],
+            "inferred": true
+          }
+        ],
+        "reconstructed": false,
+        "level": null,
+        "note": null
+      },
+      "steps": [
+        {
+          "index": 0,
+          "caption": "All the words go in together.",
+          "highlight_node_ids": [
+            "a"
+          ],
+          "highlight_edge_ids": [],
+          "evidence_ids": [
+            "s1"
+          ]
+        },
+        {
+          "index": 1,
+          "caption": "Each word is scored against the others.",
+          "highlight_node_ids": [
+            "b"
+          ],
+          "highlight_edge_ids": [
+            "edge_000"
+          ],
+          "evidence_ids": [
+            "s3"
+          ]
+        }
+      ],
+      "glossary": [],
+      "widgets": [
+        {
+          "kind": "equation_walker",
+          "equation_id": null,
+          "latex": "\\mathrm{Attention}(Q,K,V)=\\mathrm{softmax}\\left(\\frac{QK^T}{\\sqrt{d_k}}\\right)V",
+          "terms": [
+            {
+              "symbol": "d_k",
+              "meaning": "the size of each key; dividing by its square root stops the gradients becoming extremely small",
+              "evidence_ids": [
+                "s4"
+              ]
+            }
+          ],
+          "explanation": "Scores every pair of words, then mixes the values by those scores.",
+          "purpose": null,
+          "evidence_ids": [
+            "s4"
+          ]
+        },
+        {
+          "kind": "results_explorer",
+          "table_id": "t2",
+          "caption": "BLEU on newstest2014",
+          "headers": [
+            "Model",
+            "EN-DE",
+            "EN-FR"
+          ],
+          "rows": [
+            [
+              "Transformer (base)",
+              "27.3",
+              "38.1"
+            ],
+            [
+              "Transformer (big)",
+              "28.4",
+              "41.8"
+            ]
+          ],
+          "numeric_columns": [
+            1,
+            2
+          ],
+          "evidence_ids": [
+            "s5"
+          ]
+        }
+      ]
+    }
+  ],
+  "sources": {
+    "s1": {
+      "page": 3,
+      "excerpt": "We propose a new simple network architecture, the Transformer, based solely on attention mechanisms."
+    },
+    "s2": {
+      "page": 1,
+      "excerpt": "more parallelizable and requiring significantly less time to train"
+    },
+    "s3": {
+      "page": 2,
+      "excerpt": "Self-attention is an attention mechanism relating different positions of a single sequence."
+    },
+    "s4": {
+      "page": 4,
+      "excerpt": "pushing the softmax function into regions where it has extremely small gradients"
+    },
+    "s5": {
+      "page": 8,
+      "excerpt": "Table 2: BLEU scores on newstest2014."
+    }
+  }
+}

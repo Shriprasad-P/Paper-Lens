@@ -1,0 +1,1208 @@
+{
+  "slug": "attention",
+  "paper_id": "paper_fccfa95594e21996",
+  "document_id": "doc_62a1a77733fc8fcd",
+  "writer_model": "gemini-4-hydrogen",
+  "checker_model": "gemini-3.6-flash",
+  "chapters": [
+    {
+      "id": "chapter_00_big_picture",
+      "kind": "BIG_PICTURE",
+      "title": "The big picture",
+      "simple_text": "This paper introduces the Transformer, a new model for turning one sequence of symbols into another, such as translating text from one language to another. Most earlier leading models processed sequences one position after another, which prevented computers from doing many steps at the same time during training. The Transformer removes that step-by-step bottleneck and relies entirely on attention, a mechanism that directly relates different positions in a sequence to each other. Because it can run computations in parallel, it trains in far less time, sets new records on translation tasks, and also generalizes well to other tasks like parsing sentence structure.",
+      "technical_text": "Dominant sequence transduction models have relied on complex recurrent or convolutional neural networks in an encoder-decoder setup, typically paired with attention mechanisms. This paper proposes the Transformer, a simpler network architecture that dispenses with recurrence and convolutions entirely and relies solely on attention mechanisms to draw global dependencies between input and output. By eliminating sequential recurrence, the Transformer reduces the number of sequential operations to a constant, enabling significantly greater parallelization and much shorter training times. On WMT 2014 English-to-German and English-to-French machine translation benchmarks, the Transformer set what were then new state-of-the-art BLEU scores of 28.4 and 41.8, the French score at less than a quarter of the training cost of the previous best model, and it generalizes well to English constituency parsing.",
+      "analogy": "Think of processing a sentence like looking at an entire page at once instead of reading through a narrow keyhole one word at a time: seeing everything together lets you connect related words immediately, no matter how far apart they sit.",
+      "diagram": null,
+      "diagram_source": "none",
+      "steps": [],
+      "takeaway": "By replacing step-by-step recurrence with attention mechanisms that connect all positions in parallel, the Transformer achieves higher translation quality in significantly less training time.",
+      "key_points": [
+        "The Transformer is the first sequence transduction model based entirely on attention, removing both recurrence and convolutions.",
+        "Removing sequential recurrence enables much greater parallelization, so the model takes significantly less time to train.",
+        "It set what were then new state-of-the-art translation results on WMT 2014 English-to-German (28.4 BLEU) and English-to-French (41.8 BLEU).",
+        "The architecture also generalizes well beyond translation, performing strongly on English constituency parsing."
+      ],
+      "glossary": [
+        {
+          "term": "Sequence transduction",
+          "definition": "Converting an input sequence of symbols into an output sequence of symbols, such as translating a sentence between languages.",
+          "origin": "PAPER",
+          "evidence_ids": [
+            "doc_62a1a77733fc8fcd__ev_0016",
+            "doc_62a1a77733fc8fcd__ev_0028"
+          ]
+        },
+        {
+          "term": "Recurrent neural network",
+          "definition": "A sequence model that generates hidden states step by step along symbol positions, which precludes parallelization within a training example.",
+          "origin": "PAPER",
+          "evidence_ids": [
+            "doc_62a1a77733fc8fcd__ev_0020",
+            "doc_62a1a77733fc8fcd__ev_0021"
+          ]
+        },
+        {
+          "term": "Attention mechanism",
+          "definition": "A function mapping a query and key-value pairs to an output weighted by compatibility, allowing dependencies to be modeled regardless of distance.",
+          "origin": "PAPER",
+          "evidence_ids": [
+            "doc_62a1a77733fc8fcd__ev_0022",
+            "doc_62a1a77733fc8fcd__ev_0034"
+          ]
+        },
+        {
+          "term": "Self-attention",
+          "definition": "An attention mechanism that relates different positions of a single sequence to compute a representation of that sequence.",
+          "origin": "PAPER",
+          "evidence_ids": [
+            "doc_62a1a77733fc8fcd__ev_0025"
+          ]
+        },
+        {
+          "term": "Encoder-decoder structure",
+          "definition": "An architecture where an encoder maps an input sequence to continuous representations and a decoder generates the output sequence one element at a time.",
+          "origin": "PAPER",
+          "evidence_ids": [
+            "doc_62a1a77733fc8fcd__ev_0028"
+          ]
+        },
+        {
+          "term": "BLEU",
+          "definition": "A standard automatic metric used to score the quality of machine-translated text against reference translations.",
+          "origin": "GENERAL_KNOWLEDGE",
+          "evidence_ids": []
+        },
+        {
+          "term": "Parallelization",
+          "definition": "Executing multiple computations at the same time rather than waiting for sequential steps to finish one after another.",
+          "origin": "GENERAL_KNOWLEDGE",
+          "evidence_ids": []
+        },
+        {
+          "term": "Constituency parsing",
+          "definition": "Analyzing a sentence to break it into nested grammatical phrases and syntactic structure.",
+          "origin": "GENERAL_KNOWLEDGE",
+          "evidence_ids": []
+        }
+      ],
+      "evidence_ids": [
+        "doc_62a1a77733fc8fcd__ev_0016",
+        "doc_62a1a77733fc8fcd__ev_0020",
+        "doc_62a1a77733fc8fcd__ev_0021",
+        "doc_62a1a77733fc8fcd__ev_0022",
+        "doc_62a1a77733fc8fcd__ev_0023",
+        "doc_62a1a77733fc8fcd__ev_0024",
+        "doc_62a1a77733fc8fcd__ev_0025",
+        "doc_62a1a77733fc8fcd__ev_0027",
+        "doc_62a1a77733fc8fcd__ev_0028",
+        "doc_62a1a77733fc8fcd__ev_0034",
+        "doc_62a1a77733fc8fcd__ev_0111",
+        "doc_62a1a77733fc8fcd__ev_0131",
+        "doc_62a1a77733fc8fcd__ev_0140",
+        "doc_62a1a77733fc8fcd__ev_0141",
+        "doc_62a1a77733fc8fcd__ev_0522"
+      ],
+      "source_block_ids": [],
+      "status": "READY",
+      "validator_status": "PASSED",
+      "check": null,
+      "widgets": [],
+      "why_this_design": null,
+      "why_evidence_ids": [],
+      "why_checked": false,
+      "error": null
+    },
+    {
+      "id": "chapter_01_problem",
+      "kind": "PROBLEM",
+      "title": "The problem",
+      "simple_text": "The authors set out to improve sequence transduction—roughly, turning one sequence of items into another, such as translating a sentence from one language to another. Before this work, the leading systems relied on complex recurrent or convolutional neural networks built with an encoder (which reads the input) and a decoder (which produces the output). Even when earlier systems used attention, which lets a model connect items regardless of how far apart they are, they almost always paired it with a recurrent network. Recurrent models work one position at a time, using each step's result to compute the next. Because each step waits for the one before it, training cannot run in parallel within a single example, which becomes a major bottleneck for longer sequences because memory limits how many examples can be processed together. Convolutional models process positions in parallel, but the number of operations needed to connect two positions grows with the distance between them, making it harder to learn relationships across far-apart parts of a sequence.",
+      "technical_text": "Prior state-of-the-art sequence modeling and transduction models predominantly used recurrent neural networks (such as LSTM and gated recurrent networks) or convolutional neural networks in an encoder-decoder architecture. Recurrent models factor computation along symbol positions, generating hidden states ht as a function of ht-1 and the input at position t. This inherently sequential computation precludes parallelization within training examples, which becomes critical at longer sequence lengths as memory constraints limit cross-example batching. While attention mechanisms enabled modeling dependencies regardless of distance, they were almost always used alongside recurrent networks. Convolutional architectures (such as Extended Neural GPU, ByteNet, and ConvS2S) compute hidden representations in parallel across positions, but the number of operations required to relate signals from two arbitrary positions grows linearly (ConvS2S) or logarithmically (ByteNet) with distance, increasing the path length and making it harder to learn long-range dependencies.",
+      "analogy": "Think of a recurrent model like a single-file relay where each runner must wait for the baton from the previous runner before moving, and a convolutional model like passing a note through neighbors where messages between far ends take many hops; both slow down or weaken connections across long sequences.",
+      "diagram": null,
+      "diagram_source": "none",
+      "steps": [],
+      "takeaway": "Earlier sequence models struggled because recurrent networks could not parallelize within a sequence and convolutional networks took more operations to connect distant positions.",
+      "key_points": [
+        "Dominant sequence transduction models relied on recurrent or convolutional encoder-decoder networks.",
+        "Recurrent models compute one position after another, preventing parallelization within a training example.",
+        "Convolutional models parallelize across positions, but linking distant positions requires operations that grow with distance.",
+        "Longer path lengths make it harder for networks to learn long-range dependencies."
+      ],
+      "glossary": [
+        {
+          "term": "Sequence transduction",
+          "definition": "Mapping an input sequence of symbols to an output sequence, as in machine translation.",
+          "origin": "PAPER",
+          "evidence_ids": [
+            "doc_62a1a77733fc8fcd__ev_0020",
+            "doc_62a1a77733fc8fcd__ev_0028",
+            "doc_62a1a77733fc8fcd__ev_0079"
+          ]
+        },
+        {
+          "term": "Recurrent neural network (RNN)",
+          "definition": "A sequence model that computes hidden states step by step along symbol positions, using each previous hidden state and the current input.",
+          "origin": "PAPER",
+          "evidence_ids": [
+            "doc_62a1a77733fc8fcd__ev_0020",
+            "doc_62a1a77733fc8fcd__ev_0021"
+          ]
+        },
+        {
+          "term": "Convolutional neural network (CNN)",
+          "definition": "A network architecture used in models like ByteNet and ConvS2S to compute hidden representations in parallel across input and output positions.",
+          "origin": "PAPER",
+          "evidence_ids": [
+            "doc_62a1a77733fc8fcd__ev_0024"
+          ]
+        },
+        {
+          "term": "Encoder-decoder structure",
+          "definition": "A model design where an encoder maps an input sequence to continuous representations and a decoder generates the output sequence one element at a time.",
+          "origin": "PAPER",
+          "evidence_ids": [
+            "doc_62a1a77733fc8fcd__ev_0028"
+          ]
+        },
+        {
+          "term": "Attention mechanism",
+          "definition": "A mechanism that models dependencies between positions in input or output sequences regardless of the distance between them.",
+          "origin": "PAPER",
+          "evidence_ids": [
+            "doc_62a1a77733fc8fcd__ev_0022"
+          ]
+        },
+        {
+          "term": "Parallelization",
+          "definition": "Performing multiple computations at the same time rather than waiting for earlier steps to finish.",
+          "origin": "GENERAL_KNOWLEDGE",
+          "evidence_ids": []
+        },
+        {
+          "term": "Long-range dependencies",
+          "definition": "Relationships between items that appear far apart from each other in a sequence.",
+          "origin": "PAPER",
+          "evidence_ids": [
+            "doc_62a1a77733fc8fcd__ev_0024",
+            "doc_62a1a77733fc8fcd__ev_0082"
+          ]
+        }
+      ],
+      "evidence_ids": [
+        "doc_62a1a77733fc8fcd__ev_0016",
+        "doc_62a1a77733fc8fcd__ev_0020",
+        "doc_62a1a77733fc8fcd__ev_0021",
+        "doc_62a1a77733fc8fcd__ev_0022",
+        "doc_62a1a77733fc8fcd__ev_0023",
+        "doc_62a1a77733fc8fcd__ev_0024",
+        "doc_62a1a77733fc8fcd__ev_0028",
+        "doc_62a1a77733fc8fcd__ev_0079",
+        "doc_62a1a77733fc8fcd__ev_0081",
+        "doc_62a1a77733fc8fcd__ev_0082",
+        "doc_62a1a77733fc8fcd__ev_0083",
+        "doc_62a1a77733fc8fcd__ev_0086"
+      ],
+      "source_block_ids": [],
+      "status": "READY",
+      "validator_status": "PASSED",
+      "check": null,
+      "widgets": [],
+      "why_this_design": null,
+      "why_evidence_ids": [],
+      "why_checked": false,
+      "error": null
+    },
+    {
+      "id": "chapter_02_intuition",
+      "kind": "INTUITION",
+      "title": "The core idea",
+      "simple_text": "Most earlier leading models read sentences one word at a time, waiting for each step to finish before starting the next. That made training slow and made it hard to connect words that sit far apart. The Transformer replaces this step-by-step reading with a mechanism called attention, which lets the model look at all words in a sentence at once and weigh how strongly they relate to each other. In particular, self-attention—attention within the same sentence—lets every word connect directly to every other word in parallel. Because it processes all words together instead of one by one, the model adds simple position tags so it still knows word order. An encoder—the part that reads and summarizes the input—uses these layers to build a rich map of the sentence, and a decoder—the part that writes the answer—uses attention to look at both that map and the words it has already written. The Transformer trains much faster than earlier leading models and translates more accurately.",
+      "technical_text": "Dominant sequence transduction models previously relied on recurrent or convolutional neural networks arranged in an encoder-decoder structure. Recurrent architectures factor computation sequentially along symbol positions, precluding parallelization within training examples and requiring O(n) sequential operations and path lengths to relate distant positions. The Transformer dispenses with recurrence and convolutions entirely, relying solely on attention mechanisms to draw global dependencies between input and output. Using stacked multi-head self-attention and point-wise feed-forward layers in both the encoder and decoder, together with positional encodings to inject sequence order, the Transformer connects all positions in O(1) sequential operations and achieves superior translation quality in substantially less training time.",
+      "analogy": "Think of reading a page of text: earlier models read through a straw, moving word by word from left to right and trying to remember the beginning by the time they reach the end. The Transformer is roughly like spreading the whole page out on a table and drawing direct lines between related words all at once.",
+      "diagram": {
+        "type": "flow",
+        "title": "The core idea",
+        "nodes": [
+          {
+            "id": "seq_in",
+            "label": "Input + Position Tags",
+            "description": "Input symbols combined with positional encodings so sequence order is preserved.",
+            "role": null,
+            "evidence_ids": [],
+            "inferred": true,
+            "related_equation_ids": [],
+            "related_figure_ids": [],
+            "kind": null,
+            "number": null,
+            "children": null,
+            "children_note": null
+          },
+          {
+            "id": "self_attn",
+            "label": "Self-Attention",
+            "description": "Mechanism that directly relates every position in a sequence to every other position in parallel.",
+            "role": null,
+            "evidence_ids": [],
+            "inferred": true,
+            "related_equation_ids": [],
+            "related_figure_ids": [],
+            "kind": null,
+            "number": null,
+            "children": null,
+            "children_note": null
+          },
+          {
+            "id": "enc",
+            "label": "Encoder",
+            "description": "Stack of layers that turns the input sequence into continuous representations.",
+            "role": null,
+            "evidence_ids": [],
+            "inferred": true,
+            "related_equation_ids": [],
+            "related_figure_ids": [],
+            "kind": null,
+            "number": null,
+            "children": null,
+            "children_note": null
+          },
+          {
+            "id": "dec",
+            "label": "Decoder",
+            "description": "Stack of layers that attends to the encoder and prior outputs to predict the next symbol.",
+            "role": null,
+            "evidence_ids": [],
+            "inferred": true,
+            "related_equation_ids": [],
+            "related_figure_ids": [],
+            "kind": null,
+            "number": null,
+            "children": null,
+            "children_note": null
+          },
+          {
+            "id": "seq_out",
+            "label": "Output Sequence",
+            "description": "The generated sequence of symbols, such as a translated sentence.",
+            "role": null,
+            "evidence_ids": [],
+            "inferred": true,
+            "related_equation_ids": [],
+            "related_figure_ids": [],
+            "kind": null,
+            "number": null,
+            "children": null,
+            "children_note": null
+          }
+        ],
+        "edges": [
+          {
+            "id": "edge_000",
+            "source": "seq_in",
+            "target": "self_attn",
+            "label": "enters all at once",
+            "evidence_ids": [],
+            "inferred": true
+          },
+          {
+            "id": "edge_001",
+            "source": "self_attn",
+            "target": "enc",
+            "label": "powers",
+            "evidence_ids": [],
+            "inferred": true
+          },
+          {
+            "id": "edge_002",
+            "source": "enc",
+            "target": "dec",
+            "label": "shares context via attention",
+            "evidence_ids": [],
+            "inferred": true
+          },
+          {
+            "id": "edge_003",
+            "source": "self_attn",
+            "target": "dec",
+            "label": "also powers",
+            "evidence_ids": [],
+            "inferred": true
+          },
+          {
+            "id": "edge_004",
+            "source": "dec",
+            "target": "seq_out",
+            "label": "generates",
+            "evidence_ids": [],
+            "inferred": true
+          }
+        ],
+        "reconstructed": true,
+        "level": null,
+        "note": null
+      },
+      "diagram_source": "concept",
+      "steps": [
+        {
+          "index": 0,
+          "caption": "An input sequence enters with positional encodings added, so the model knows word order without reading one word at a time.",
+          "highlight_node_ids": [
+            "seq_in"
+          ],
+          "highlight_edge_ids": [],
+          "evidence_ids": [
+            "doc_62a1a77733fc8fcd__ev_0028",
+            "doc_62a1a77733fc8fcd__ev_0073"
+          ]
+        },
+        {
+          "index": 1,
+          "caption": "Self-attention compares every position to every other position simultaneously, linking distant positions in a constant number of sequential operations.",
+          "highlight_node_ids": [
+            "self_attn"
+          ],
+          "highlight_edge_ids": [],
+          "evidence_ids": [
+            "doc_62a1a77733fc8fcd__ev_0024",
+            "doc_62a1a77733fc8fcd__ev_0025",
+            "doc_62a1a77733fc8fcd__ev_0083"
+          ]
+        },
+        {
+          "index": 2,
+          "caption": "The encoder stacks self-attention and feed-forward layers to turn the input into a representation the decoder can use.",
+          "highlight_node_ids": [
+            "enc"
+          ],
+          "highlight_edge_ids": [],
+          "evidence_ids": [
+            "doc_62a1a77733fc8fcd__ev_0028",
+            "doc_62a1a77733fc8fcd__ev_0031",
+            "doc_62a1a77733fc8fcd__ev_0032"
+          ]
+        },
+        {
+          "index": 3,
+          "caption": "The decoder uses attention to inspect both the encoder representation and the output symbols it has already generated.",
+          "highlight_node_ids": [
+            "dec"
+          ],
+          "highlight_edge_ids": [],
+          "evidence_ids": [
+            "doc_62a1a77733fc8fcd__ev_0028",
+            "doc_62a1a77733fc8fcd__ev_0033",
+            "doc_62a1a77733fc8fcd__ev_0063"
+          ]
+        },
+        {
+          "index": 4,
+          "caption": "The model writes the output one symbol at a time. It trains faster and translates better than earlier recurrent models.",
+          "highlight_node_ids": [
+            "seq_out"
+          ],
+          "highlight_edge_ids": [],
+          "evidence_ids": [
+            "doc_62a1a77733fc8fcd__ev_0016",
+            "doc_62a1a77733fc8fcd__ev_0023",
+            "doc_62a1a77733fc8fcd__ev_0097"
+          ]
+        }
+      ],
+      "takeaway": "By replacing slow, step-by-step sequence processing with attention that connects all positions in parallel, the Transformer trains faster and translates more accurately.",
+      "key_points": [
+        "Earlier recurrent models processed sequences one position at a time, blocking parallelization and lengthening paths between distant words.",
+        "The Transformer removes recurrence and convolutions completely, using attention to relate positions and feed-forward layers to process each one separately.",
+        "Self-attention links every position in a sequence directly to every other position in a constant number of sequential operations.",
+        "Positional encodings are added to the inputs so the model keeps track of word order without sequential processing."
+      ],
+      "glossary": [
+        {
+          "term": "Transformer",
+          "definition": "The network architecture introduced in this paper that relies entirely on attention mechanisms without recurrence or convolutions.",
+          "origin": "PAPER",
+          "evidence_ids": [
+            "doc_62a1a77733fc8fcd__ev_0016",
+            "doc_62a1a77733fc8fcd__ev_0023"
+          ]
+        },
+        {
+          "term": "Attention mechanism",
+          "definition": "A function mapping a query and key-value pairs to a weighted sum of values, allowing models to relate positions regardless of distance.",
+          "origin": "PAPER",
+          "evidence_ids": [
+            "doc_62a1a77733fc8fcd__ev_0022",
+            "doc_62a1a77733fc8fcd__ev_0034"
+          ]
+        },
+        {
+          "term": "Self-attention",
+          "definition": "An attention mechanism that relates different positions within a single sequence to compute a representation of that sequence.",
+          "origin": "PAPER",
+          "evidence_ids": [
+            "doc_62a1a77733fc8fcd__ev_0025"
+          ]
+        },
+        {
+          "term": "Encoder-decoder",
+          "definition": "A two-part architecture where the encoder maps an input sequence to continuous representations and the decoder generates the output sequence.",
+          "origin": "PAPER",
+          "evidence_ids": [
+            "doc_62a1a77733fc8fcd__ev_0028"
+          ]
+        },
+        {
+          "term": "Positional encoding",
+          "definition": "Information added to input embeddings so a model with no recurrence or convolution can use the order of tokens in a sequence.",
+          "origin": "PAPER",
+          "evidence_ids": [
+            "doc_62a1a77733fc8fcd__ev_0073"
+          ]
+        },
+        {
+          "term": "Recurrent neural network (RNN)",
+          "definition": "A model that processes sequences step by step, computing each hidden state from the previous state and current input.",
+          "origin": "GENERAL_KNOWLEDGE",
+          "evidence_ids": []
+        },
+        {
+          "term": "Parallelization",
+          "definition": "Performing many calculations simultaneously rather than waiting for one step to finish before starting the next.",
+          "origin": "GENERAL_KNOWLEDGE",
+          "evidence_ids": []
+        },
+        {
+          "term": "Sequence transduction",
+          "definition": "Transforming an input sequence of symbols, such as a sentence in one language, into an output sequence.",
+          "origin": "GENERAL_KNOWLEDGE",
+          "evidence_ids": []
+        }
+      ],
+      "evidence_ids": [
+        "doc_62a1a77733fc8fcd__ev_0016",
+        "doc_62a1a77733fc8fcd__ev_0020",
+        "doc_62a1a77733fc8fcd__ev_0021",
+        "doc_62a1a77733fc8fcd__ev_0022",
+        "doc_62a1a77733fc8fcd__ev_0023",
+        "doc_62a1a77733fc8fcd__ev_0024",
+        "doc_62a1a77733fc8fcd__ev_0025",
+        "doc_62a1a77733fc8fcd__ev_0027",
+        "doc_62a1a77733fc8fcd__ev_0028",
+        "doc_62a1a77733fc8fcd__ev_0031",
+        "doc_62a1a77733fc8fcd__ev_0032",
+        "doc_62a1a77733fc8fcd__ev_0033",
+        "doc_62a1a77733fc8fcd__ev_0034",
+        "doc_62a1a77733fc8fcd__ev_0063",
+        "doc_62a1a77733fc8fcd__ev_0072",
+        "doc_62a1a77733fc8fcd__ev_0073",
+        "doc_62a1a77733fc8fcd__ev_0082",
+        "doc_62a1a77733fc8fcd__ev_0083",
+        "doc_62a1a77733fc8fcd__ev_0097"
+      ],
+      "source_block_ids": [],
+      "status": "READY",
+      "validator_status": "PASSED",
+      "check": null,
+      "widgets": [],
+      "why_this_design": null,
+      "why_evidence_ids": [],
+      "why_checked": false,
+      "error": null
+    },
+    {
+      "id": "chapter_03_how_it_works",
+      "kind": "HOW_IT_WORKS",
+      "title": "How it works",
+      "simple_text": "The Transformer turns an input sentence into an output sentence using attention instead of recurrence. It first splits the text into tokens and turns each one into a list of 512 numbers. Because it looks at all the input tokens at once, it also adds a pattern of sine and cosine values that marks each token's position.\n\nThe encoder, a stack of six identical layers, then processes the input. In each layer, every token is compared with every other token using attention. Each token has a query, a key and a value, which are all lists of numbers. The model compares a token's query with every key to decide how much weight each value gets, then adds up the weighted values. It does this eight times in parallel, in what the paper calls heads, so it can use different kinds of information at once. A small feed-forward network then processes each position separately.\n\nThe decoder, another stack of six layers, writes the output one token at a time. Each of its layers has three parts. The first looks back at the tokens written so far and is blocked from looking ahead. The second looks at the encoder's output, so every step can use the whole input sentence. The third is the same kind of feed-forward network. Finally, the model turns the decoder's result into probabilities for the next token.",
+      "technical_text": "The Transformer follows an encoder-decoder architecture composed entirely of stacked self-attention and point-wise, fully connected layers, dispensing with recurrence and convolutions. Input and output tokens are mapped to vectors of dimension d_model = 512 via learned embeddings (scaled by sqrt(d_model)), sharing weights with the pre-softmax linear transformation. To inject sequence order without recurrence or convolution, sinusoidal positional encodings of dimension d_model are summed with the input embeddings at the bottoms of the encoder and decoder stacks.\n\nThe encoder consists of N = 6 identical layers, each containing two sub-layers: a multi-head self-attention mechanism and a position-wise fully connected feed-forward network (two linear transformations with a ReLU activation and inner dimension d_ff = 2048). Each sub-layer employs a residual connection followed by layer normalization, producing LayerNorm(x + Sublayer(x)).\n\nAt the core of the model is Scaled Dot-Product Attention: Attention(Q, K, V) = softmax((Q K^T) / sqrt(d_k)) V, where dividing by sqrt(d_k) prevents large dot products from pushing the softmax into regions with extremely small gradients. Multi-Head Attention linearly projects queries, keys, and values h = 8 times to d_k = d_v = d_model / h = 64 dimensions, executes attention in parallel, and concatenates and projects the outputs, allowing the model to jointly attend to information from different representation subspaces at different positions.\n\nThe decoder also comprises N = 6 identical layers, inserting a third sub-layer between self-attention and the feed-forward network that performs multi-head encoder-decoder attention (queries from the previous decoder layer, keys and values from the encoder output z). The decoder's self-attention sub-layer masks out subsequent positions (setting illegal softmax inputs to -infinity), which, combined with output embeddings offset by one position, preserves the auto-regressive property. Finally, a learned linear transformation and softmax convert the decoder output into predicted next-token probabilities.",
+      "analogy": "Think of the Transformer like a team of eight readers studying a paragraph all at once: each reader uses sticky notes for word order and highlights different connections between words simultaneously, then a writer drafts the translation one word at a time by checking both the drafted words so far and the readers' notes.",
+      "diagram": {
+        "type": "flow",
+        "title": "How it works",
+        "nodes": [
+          {
+            "id": "embed_pos",
+            "label": "Embeddings + Position",
+            "description": "Token embeddings summed with sinusoidal positional encodings (d_model = 512).",
+            "role": null,
+            "evidence_ids": [],
+            "inferred": true,
+            "related_equation_ids": [],
+            "related_figure_ids": [],
+            "kind": null,
+            "number": null,
+            "children": null,
+            "children_note": null
+          },
+          {
+            "id": "mha",
+            "label": "Multi-Head Attention",
+            "description": "8 parallel scaled dot-product attention heads using projected Q, K, V.",
+            "role": null,
+            "evidence_ids": [],
+            "inferred": true,
+            "related_equation_ids": [],
+            "related_figure_ids": [],
+            "kind": null,
+            "number": null,
+            "children": null,
+            "children_note": null
+          },
+          {
+            "id": "encoder",
+            "label": "Encoder (6 Layers)",
+            "description": "Stacked self-attention and feed-forward layers producing representation z.",
+            "role": null,
+            "evidence_ids": [],
+            "inferred": true,
+            "related_equation_ids": [],
+            "related_figure_ids": [],
+            "kind": null,
+            "number": null,
+            "children": null,
+            "children_note": null
+          },
+          {
+            "id": "decoder_masked",
+            "label": "Decoder Masked Attention",
+            "description": "Self-attention masked to prevent attending to future output positions.",
+            "role": null,
+            "evidence_ids": [],
+            "inferred": true,
+            "related_equation_ids": [],
+            "related_figure_ids": [],
+            "kind": null,
+            "number": null,
+            "children": null,
+            "children_note": null
+          },
+          {
+            "id": "cross_attn",
+            "label": "Encoder-Decoder Attention",
+            "description": "Decoder queries attending over encoder output keys and values.",
+            "role": null,
+            "evidence_ids": [],
+            "inferred": true,
+            "related_equation_ids": [],
+            "related_figure_ids": [],
+            "kind": null,
+            "number": null,
+            "children": null,
+            "children_note": null
+          },
+          {
+            "id": "output",
+            "label": "Linear + Softmax",
+            "description": "Feed-forward output mapped to next-token probabilities.",
+            "role": null,
+            "evidence_ids": [],
+            "inferred": true,
+            "related_equation_ids": [],
+            "related_figure_ids": [],
+            "kind": null,
+            "number": null,
+            "children": null,
+            "children_note": null
+          }
+        ],
+        "edges": [
+          {
+            "id": "edge_000",
+            "source": "embed_pos",
+            "target": "encoder",
+            "label": "source tokens",
+            "evidence_ids": [],
+            "inferred": true
+          },
+          {
+            "id": "edge_001",
+            "source": "mha",
+            "target": "encoder",
+            "label": null,
+            "evidence_ids": [],
+            "inferred": true
+          },
+          {
+            "id": "edge_002",
+            "source": "embed_pos",
+            "target": "decoder_masked",
+            "label": "shifted target tokens",
+            "evidence_ids": [],
+            "inferred": true
+          },
+          {
+            "id": "edge_003",
+            "source": "encoder",
+            "target": "cross_attn",
+            "label": "memory keys & values",
+            "evidence_ids": [],
+            "inferred": true
+          },
+          {
+            "id": "edge_004",
+            "source": "decoder_masked",
+            "target": "cross_attn",
+            "label": "decoder queries",
+            "evidence_ids": [],
+            "inferred": true
+          },
+          {
+            "id": "edge_005",
+            "source": "cross_attn",
+            "target": "output",
+            "label": "feed-forward & stack output",
+            "evidence_ids": [],
+            "inferred": true
+          }
+        ],
+        "reconstructed": true,
+        "level": null,
+        "note": null
+      },
+      "diagram_source": "concept",
+      "steps": [
+        {
+          "index": 0,
+          "caption": "Input tokens become number vectors (embeddings) and get sine-and-cosine position signals added so the model knows word order.",
+          "highlight_node_ids": [
+            "embed_pos"
+          ],
+          "highlight_edge_ids": [],
+          "evidence_ids": [
+            "doc_62a1a77733fc8fcd__ev_0069",
+            "doc_62a1a77733fc8fcd__ev_0073",
+            "doc_62a1a77733fc8fcd__ev_0074"
+          ]
+        },
+        {
+          "index": 1,
+          "caption": "Scaled dot-product attention compares queries and keys across 8 parallel heads to weigh which values matter most.",
+          "highlight_node_ids": [
+            "mha"
+          ],
+          "highlight_edge_ids": [],
+          "evidence_ids": [
+            "doc_62a1a77733fc8fcd__ev_0039",
+            "doc_62a1a77733fc8fcd__ev_0046",
+            "doc_62a1a77733fc8fcd__ev_0061"
+          ]
+        },
+        {
+          "index": 2,
+          "caption": "Six encoder layers run multi-head self-attention and a feed-forward network, letting every input position attend to all others.",
+          "highlight_node_ids": [
+            "encoder",
+            "mha"
+          ],
+          "highlight_edge_ids": [],
+          "evidence_ids": [
+            "doc_62a1a77733fc8fcd__ev_0032",
+            "doc_62a1a77733fc8fcd__ev_0064",
+            "doc_62a1a77733fc8fcd__ev_0066"
+          ]
+        },
+        {
+          "index": 3,
+          "caption": "Six decoder layers first run masked self-attention on earlier outputs, hiding future positions to keep generation left-to-right.",
+          "highlight_node_ids": [
+            "decoder_masked"
+          ],
+          "highlight_edge_ids": [],
+          "evidence_ids": [
+            "doc_62a1a77733fc8fcd__ev_0033",
+            "doc_62a1a77733fc8fcd__ev_0065"
+          ]
+        },
+        {
+          "index": 4,
+          "caption": "Encoder-decoder attention sends queries from the decoder to match keys and values from the encoder's output.",
+          "highlight_node_ids": [
+            "cross_attn",
+            "encoder"
+          ],
+          "highlight_edge_ids": [],
+          "evidence_ids": [
+            "doc_62a1a77733fc8fcd__ev_0033",
+            "doc_62a1a77733fc8fcd__ev_0063"
+          ]
+        },
+        {
+          "index": 5,
+          "caption": "After a feed-forward layer, a linear step and softmax turn the decoder output into next-token probabilities.",
+          "highlight_node_ids": [
+            "output"
+          ],
+          "highlight_edge_ids": [],
+          "evidence_ids": [
+            "doc_62a1a77733fc8fcd__ev_0028",
+            "doc_62a1a77733fc8fcd__ev_0066",
+            "doc_62a1a77733fc8fcd__ev_0069"
+          ]
+        }
+      ],
+      "takeaway": "The base Transformer described here works by adding position signals to token embeddings and using parallel multi-head attention across six encoder and six decoder layers to connect any words directly without step-by-step recurrence.",
+      "key_points": [
+        "Embeddings are summed with sinusoidal positional encodings so the model knows token order without processing sequentially.",
+        "Six encoder layers use multi-head self-attention and feed-forward networks to let every input position attend to all others.",
+        "Scaled dot-product attention runs across 8 parallel heads so the model can capture multiple types of relationships simultaneously.",
+        "Six decoder layers combine masked self-attention (no peeking ahead) with encoder-decoder attention to predict output tokens one by one."
+      ],
+      "glossary": [
+        {
+          "term": "Self-attention",
+          "definition": "An attention mechanism that relates different positions within a single sequence to compute a representation of that sequence.",
+          "origin": "PAPER",
+          "evidence_ids": [
+            "doc_62a1a77733fc8fcd__ev_0025",
+            "doc_62a1a77733fc8fcd__ev_0064"
+          ]
+        },
+        {
+          "term": "Scaled Dot-Product Attention",
+          "definition": "An attention function that multiplies queries with keys, divides by the square root of the key dimension, applies softmax, and computes a weighted sum of values.",
+          "origin": "PAPER",
+          "evidence_ids": [
+            "doc_62a1a77733fc8fcd__ev_0039",
+            "doc_62a1a77733fc8fcd__ev_0045"
+          ]
+        },
+        {
+          "term": "Multi-Head Attention",
+          "definition": "Running several (8 in this paper) projected attention layers in parallel so the model can attend to information from different subspaces at different positions.",
+          "origin": "PAPER",
+          "evidence_ids": [
+            "doc_62a1a77733fc8fcd__ev_0046",
+            "doc_62a1a77733fc8fcd__ev_0051",
+            "doc_62a1a77733fc8fcd__ev_0061"
+          ]
+        },
+        {
+          "term": "Positional encoding",
+          "definition": "Sine-and-cosine vectors added to token embeddings at the bottom of the encoder and decoder to provide token order information.",
+          "origin": "PAPER",
+          "evidence_ids": [
+            "doc_62a1a77733fc8fcd__ev_0073",
+            "doc_62a1a77733fc8fcd__ev_0074"
+          ]
+        },
+        {
+          "term": "Encoder-decoder attention",
+          "definition": "Decoder layers where queries come from the previous decoder layer and keys and values come from the encoder's output.",
+          "origin": "PAPER",
+          "evidence_ids": [
+            "doc_62a1a77733fc8fcd__ev_0063"
+          ]
+        },
+        {
+          "term": "Masking",
+          "definition": "Setting illegal future connections in the decoder's softmax input to negative infinity so each position can only attend up to itself.",
+          "origin": "PAPER",
+          "evidence_ids": [
+            "doc_62a1a77733fc8fcd__ev_0033",
+            "doc_62a1a77733fc8fcd__ev_0065"
+          ]
+        },
+        {
+          "term": "Softmax",
+          "definition": "A mathematical function that converts a list of raw scores into positive weights or probabilities that sum to 1.",
+          "origin": "GENERAL_KNOWLEDGE",
+          "evidence_ids": []
+        },
+        {
+          "term": "Auto-regressive",
+          "definition": "Generating a sequence one element at a time, feeding each previously generated symbol back as input to predict the next.",
+          "origin": "GENERAL_KNOWLEDGE",
+          "evidence_ids": []
+        }
+      ],
+      "evidence_ids": [
+        "doc_62a1a77733fc8fcd__ev_0025",
+        "doc_62a1a77733fc8fcd__ev_0028",
+        "doc_62a1a77733fc8fcd__ev_0031",
+        "doc_62a1a77733fc8fcd__ev_0032",
+        "doc_62a1a77733fc8fcd__ev_0033",
+        "doc_62a1a77733fc8fcd__ev_0034",
+        "doc_62a1a77733fc8fcd__ev_0038",
+        "doc_62a1a77733fc8fcd__ev_0039",
+        "doc_62a1a77733fc8fcd__ev_0040",
+        "doc_62a1a77733fc8fcd__ev_0045",
+        "doc_62a1a77733fc8fcd__ev_0046",
+        "doc_62a1a77733fc8fcd__ev_0050",
+        "doc_62a1a77733fc8fcd__ev_0051",
+        "doc_62a1a77733fc8fcd__ev_0052",
+        "doc_62a1a77733fc8fcd__ev_0061",
+        "doc_62a1a77733fc8fcd__ev_0062",
+        "doc_62a1a77733fc8fcd__ev_0063",
+        "doc_62a1a77733fc8fcd__ev_0064",
+        "doc_62a1a77733fc8fcd__ev_0065",
+        "doc_62a1a77733fc8fcd__ev_0066",
+        "doc_62a1a77733fc8fcd__ev_0068",
+        "doc_62a1a77733fc8fcd__ev_0069",
+        "doc_62a1a77733fc8fcd__ev_0073",
+        "doc_62a1a77733fc8fcd__ev_0074",
+        "doc_62a1a77733fc8fcd__ev_0077",
+        "doc_62a1a77733fc8fcd__ev_0078",
+        "doc_62a1a77733fc8fcd__ev_0525"
+      ],
+      "source_block_ids": [],
+      "status": "READY",
+      "validator_status": "PARTIAL",
+      "check": null,
+      "widgets": [],
+      "why_this_design": null,
+      "why_evidence_ids": [],
+      "why_checked": false,
+      "error": null
+    },
+    {
+      "id": "chapter_04_why_it_works",
+      "kind": "WHY_IT_WORKS",
+      "title": "Why it works",
+      "simple_text": "Recurrent models compute one position at a time, and each step needs the result of the step before it. This means the work within a single training example cannot be done in parallel. Some convolutional models do work in parallel, but they need more operations to relate positions that are further apart, which makes those long-distance links harder to learn.\n\nThe Transformer uses self-attention, which connects all positions with a constant number of sequential operations. This has a cost: averaging the attention-weighted positions reduces the effective resolution. The model counteracts this with multi-head attention, which runs several attention layers, called heads, in parallel. Individual heads learn to perform different tasks. In one example, many heads link the verb \"making\" to a distant phrase that completes it. In another, two heads appear to be involved in working out what the word \"its\" refers to.\n\nUsing eight heads gave a better translation score than using one. The model also adds positional encodings, so that it can make use of the order of the sequence.\n\nThe big Transformer reached better translation scores than earlier leading models, and the smaller base model beat them on English-to-German at a fraction of their training cost.",
+      "technical_text": "The authors motivate self-attention by comparing layer types on three criteria: per-layer computational complexity, minimum sequential operations (parallelizability), and maximum path length between long-range dependencies. Unlike recurrent layers, which require O(n) sequential operations and O(n) path length, or convolutional layers, which require O(log_k(n)) path length with dilated kernels (or O(n/k) with contiguous kernels), a self-attention layer connects all positions with O(1) sequential operations and an O(1) maximum path length. Shorter forward and backward signal paths make long-range dependencies easier to learn, and self-attention is also faster per layer than recurrence when sequence length n is smaller than representation dimension d (as is typical with word-piece and byte-pair sentence representations). Furthermore, Scaled Dot-Product Attention leverages optimized matrix multiplication for speed and space efficiency, while scaling by 1/sqrt(d_k) prevents large dot products from pushing softmax into regions with extremely small gradients. To counteract the loss of effective resolution from averaging attention-weighted positions, Multi-Head Attention (h = 8 heads with d_k = d_v = 64) projects queries, keys, and values into distinct subspaces in parallel. Empirical results validate this design: Table 2 shows state-of-the-art WMT 2014 BLEU scores (28.4 EN-DE, 41.8 EN-FR) for the big model after 3.5 days on 8 P100 GPUs, while the base model beat all earlier EN-DE results after 12 hours at a fraction of their training cost. Table 3 ablations show that single-head attention is 0.9 BLEU worse than the best setting, reducing d_k hurts quality, bigger models are generally better, dropout helps avoid over-fitting, and learned positional embeddings give nearly identical results to the sinusoidal encodings, which the authors chose because they may allow the model to extrapolate to longer sequences. Attention visualizations (Figures 3-5) show heads that attend to distant dependencies, two heads apparently involved in anaphora resolution, and heads whose behaviour seems related to sentence structure, and Table 4 shows generalization to English constituency parsing (91.3 F1 WSJ-only; 92.7 F1 semi-supervised).",
+      "analogy": "Think of an older recurrent model like a game of telephone down a long line of people: to connect the first word to the twentieth word, the message must pass through every person in between, one step at a time. The Transformer is more like a group meeting in one room where everyone can look directly at anyone else in a single glance, and eight different note-takers listen for different kinds of clues at the same time.",
+      "diagram": null,
+      "diagram_source": "none",
+      "steps": [],
+      "takeaway": "By replacing step-by-step recurrence with parallel multi-head self-attention, the Transformer connects any two words in a single step, trains significantly faster than recurrent or convolutional architectures, and achieves higher translation scores.",
+      "key_points": [
+        "Direct long-range connections: Self-attention keeps the maximum path length between any two positions at O(1), making distant dependencies easier to learn.",
+        "Parallel processing: Without recurrence, self-attention needs only a constant number of sequential operations, and the model takes much less time to train.",
+        "Several heads at once: Multi-head attention lets the model use information from different positions together, which averaging in a single head inhibits. Single-head attention scored 0.9 BLEU worse than the best setting.",
+        "Backed by experiments: In Table 3, the number of heads, key size, model size and dropout all affect translation quality, and Table 4 shows that the model also generalizes well to parsing."
+      ],
+      "glossary": [
+        {
+          "term": "Self-attention",
+          "definition": "An attention mechanism that relates different positions within a single sequence to compute a representation of that sequence.",
+          "origin": "PAPER",
+          "evidence_ids": [
+            "doc_62a1a77733fc8fcd__ev_0025",
+            "doc_62a1a77733fc8fcd__ev_0083"
+          ]
+        },
+        {
+          "term": "Multi-head attention",
+          "definition": "Running multiple attention mechanisms in parallel on different learned linear projections so the model can attend to different representation subspaces at different positions.",
+          "origin": "PAPER",
+          "evidence_ids": [
+            "doc_62a1a77733fc8fcd__ev_0051",
+            "doc_62a1a77733fc8fcd__ev_0061"
+          ]
+        },
+        {
+          "term": "Scaled dot-product attention",
+          "definition": "An attention computation that multiplies queries and keys, scales by 1/sqrt(d_k) to prevent tiny softmax gradients, and applies softmax to weight the values.",
+          "origin": "PAPER",
+          "evidence_ids": [
+            "doc_62a1a77733fc8fcd__ev_0039",
+            "doc_62a1a77733fc8fcd__ev_0045"
+          ]
+        },
+        {
+          "term": "Positional encoding",
+          "definition": "Sine and cosine signals added to input embeddings to give the model information about the relative or absolute position of tokens without recurrence or convolution.",
+          "origin": "PAPER",
+          "evidence_ids": [
+            "doc_62a1a77733fc8fcd__ev_0073",
+            "doc_62a1a77733fc8fcd__ev_0077"
+          ]
+        },
+        {
+          "term": "Maximum path length",
+          "definition": "The longest path forward and backward signals must travel between any two input and output positions in a network; shorter paths make long-range dependencies easier to learn.",
+          "origin": "PAPER",
+          "evidence_ids": [
+            "doc_62a1a77733fc8fcd__ev_0082",
+            "doc_62a1a77733fc8fcd__ev_0521"
+          ]
+        },
+        {
+          "term": "Sequential operations",
+          "definition": "The minimum number of computations that must run one after another, which limits how much work can be parallelized.",
+          "origin": "PAPER",
+          "evidence_ids": [
+            "doc_62a1a77733fc8fcd__ev_0081",
+            "doc_62a1a77733fc8fcd__ev_0521"
+          ]
+        },
+        {
+          "term": "BLEU score",
+          "definition": "A standard automatic metric for evaluating machine translation quality by comparing model output against human reference translations.",
+          "origin": "GENERAL_KNOWLEDGE",
+          "evidence_ids": []
+        }
+      ],
+      "evidence_ids": [
+        "doc_62a1a77733fc8fcd__ev_0016",
+        "doc_62a1a77733fc8fcd__ev_0021",
+        "doc_62a1a77733fc8fcd__ev_0023",
+        "doc_62a1a77733fc8fcd__ev_0024",
+        "doc_62a1a77733fc8fcd__ev_0025",
+        "doc_62a1a77733fc8fcd__ev_0039",
+        "doc_62a1a77733fc8fcd__ev_0044",
+        "doc_62a1a77733fc8fcd__ev_0045",
+        "doc_62a1a77733fc8fcd__ev_0051",
+        "doc_62a1a77733fc8fcd__ev_0061",
+        "doc_62a1a77733fc8fcd__ev_0071",
+        "doc_62a1a77733fc8fcd__ev_0072",
+        "doc_62a1a77733fc8fcd__ev_0073",
+        "doc_62a1a77733fc8fcd__ev_0077",
+        "doc_62a1a77733fc8fcd__ev_0078",
+        "doc_62a1a77733fc8fcd__ev_0081",
+        "doc_62a1a77733fc8fcd__ev_0082",
+        "doc_62a1a77733fc8fcd__ev_0083",
+        "doc_62a1a77733fc8fcd__ev_0085",
+        "doc_62a1a77733fc8fcd__ev_0086",
+        "doc_62a1a77733fc8fcd__ev_0087",
+        "doc_62a1a77733fc8fcd__ev_0090",
+        "doc_62a1a77733fc8fcd__ev_0097",
+        "doc_62a1a77733fc8fcd__ev_0109",
+        "doc_62a1a77733fc8fcd__ev_0111",
+        "doc_62a1a77733fc8fcd__ev_0112",
+        "doc_62a1a77733fc8fcd__ev_0120",
+        "doc_62a1a77733fc8fcd__ev_0129",
+        "doc_62a1a77733fc8fcd__ev_0130",
+        "doc_62a1a77733fc8fcd__ev_0131",
+        "doc_62a1a77733fc8fcd__ev_0138",
+        "doc_62a1a77733fc8fcd__ev_0139",
+        "doc_62a1a77733fc8fcd__ev_0294",
+        "doc_62a1a77733fc8fcd__ev_0404",
+        "doc_62a1a77733fc8fcd__ev_0514",
+        "doc_62a1a77733fc8fcd__ev_0521",
+        "doc_62a1a77733fc8fcd__ev_0522",
+        "doc_62a1a77733fc8fcd__ev_0523",
+        "doc_62a1a77733fc8fcd__ev_0524"
+      ],
+      "source_block_ids": [],
+      "status": "READY",
+      "validator_status": "PASSED",
+      "check": null,
+      "widgets": [],
+      "why_this_design": null,
+      "why_evidence_ids": [],
+      "why_checked": false,
+      "error": null
+    },
+    {
+      "id": "chapter_05_evidence",
+      "kind": "EVIDENCE",
+      "title": "What they found",
+      "simple_text": "The authors tested the Transformer on two translation tasks and on English constituency parsing. Translation quality was measured with a score called BLEU.\n\nOn English-to-German, the big model scored 28.4, more than 2 points above the best earlier results, after 3.5 days of training on eight GPUs. Even the smaller base model beat every earlier model on this task after 12 hours of training. On English-to-French, the big model scored 41.8, another new best, at a fraction of the training cost of earlier models.\n\nThe authors also changed parts of the model to see what mattered. Using only one attention head lowered the score, and so did using too many. Bigger models were generally better, and dropout was very helpful in avoiding over-fitting.\n\nOn parsing, the best version scored 92.7, above most earlier models in the paper's comparison but below two of them, even though it was not specially tuned for the task.",
+      "technical_text": "The authors evaluated the Transformer on WMT 2014 English-to-German (4.5M sentence pairs) and English-to-French (36M sentences) translation (newstest2014), an ablation suite on English-to-German newstest2013, and English constituency parsing on WSJ Section 23. On WMT 2014 EN-DE, Transformer (big) trained for 300,000 steps (3.5 days on 8 P100 GPUs, 2.3 x 10^19 FLOPs) established a state-of-the-art 28.4 BLEU, outperforming previous models and ensembles (such as ConvS2S Ensemble at 26.36 BLEU) by over 2.0 BLEU; Transformer (base) reached 27.3 BLEU in 100,000 steps (12 hours, 3.3 x 10^18 FLOPs). On WMT 2014 EN-FR, Transformer (big) achieved 41.8 BLEU in the abstract and Table 2 (41.0 BLEU is stated in Section 6.1) at 2.3 x 10^19 FLOPs, less than 1/4 the training cost of the previous state-of-the-art single model, while the base model scored 38.1 BLEU.\n\nIn Table 3 ablations on newstest2013 (without checkpoint averaging, baseline 4.92 per-wordpiece PPL and 25.8 BLEU with 65M parameters), both single-head attention (24.9 BLEU) and 32 heads (25.4 BLEU) underperformed 8 or 16 heads (25.8 BLEU). Reducing key dimension dk from 64 to 32 or 16 lowered BLEU to 25.4 and 25.1. Larger model dimensions improved performance (up to 4.33 PPL and 26.4 BLEU for the 213M-parameter big configuration), but using 8 layers instead of 6 gave 25.5 BLEU, slightly below the base model, and setting dropout Pdrop = 0.0 degraded BLEU to 24.6. Learned positional embeddings yielded 4.92 PPL and 25.7 BLEU, nearly identical to sinusoidal encodings.\n\nOn WSJ Section 23 constituency parsing, a 4-layer Transformer (dmodel = 1024) achieved 91.3 F1 when trained on ~40K WSJ sentences (surpassing BerkeleyParser at 90.4 F1) and 92.7 F1 in a ~17M-sentence semi-supervised setting, outperforming every other model in the paper's Table 4 except Recurrent Neural Network Grammar (93.3 F1 generative, 91.7 F1 discriminative) and Luong et al. multi-task (93.0 F1).",
+      "analogy": null,
+      "diagram": null,
+      "diagram_source": "none",
+      "steps": [],
+      "takeaway": "The Transformer achieved what were then new state-of-the-art translation scores (28.4 BLEU on English-to-German and 41.8 BLEU on English-to-French), the French one at less than a quarter of the training cost of the previous best model, and generalized well to English constituency parsing.",
+      "key_points": [
+        "On WMT 2014 English-to-German, the big Transformer reached 28.4 BLEU (3.5 days on 8 P100 GPUs) and the base model reached 27.3 BLEU (12 hours), both beating all prior models and ensembles.",
+        "On WMT 2014 English-to-French, the big Transformer reached 41.8 BLEU (41.0 reported in Section 6.1) at less than one-fourth the training cost of the previous best single model.",
+        "Ablation tests on newstest2013 showed that 8 or 16 attention heads, larger model dimensions, and dropout (vs. 0.0 dropout) were important for quality, while learned vs. sinusoidal positional encodings performed nearly identically.",
+        "On English constituency parsing (WSJ Section 23), a 4-layer Transformer achieved 91.3 F1 on WSJ-only data (~40K sentences) and 92.7 F1 in a semi-supervised setting (~17M sentences)."
+      ],
+      "glossary": [
+        {
+          "term": "BLEU",
+          "definition": "A score used to measure machine translation quality on the WMT 2014 (newstest2014) test sets and the newstest2013 development set.",
+          "origin": "PAPER",
+          "evidence_ids": [
+            "doc_62a1a77733fc8fcd__ev_0097",
+            "doc_62a1a77733fc8fcd__ev_0114",
+            "doc_62a1a77733fc8fcd__ev_0118"
+          ]
+        },
+        {
+          "term": "FLOPs",
+          "definition": "Estimated number of floating point operations used to train a model, calculated from training time, number of GPUs, and each GPU's sustained single-precision capacity.",
+          "origin": "PAPER",
+          "evidence_ids": [
+            "doc_62a1a77733fc8fcd__ev_0114",
+            "doc_62a1a77733fc8fcd__ev_0522"
+          ]
+        },
+        {
+          "term": "Attention heads",
+          "definition": "Parallel attention layers in multi-head attention; the base Transformer uses 8 heads with dk = dv = 64.",
+          "origin": "PAPER",
+          "evidence_ids": [
+            "doc_62a1a77733fc8fcd__ev_0061",
+            "doc_62a1a77733fc8fcd__ev_0523"
+          ]
+        },
+        {
+          "term": "Dropout",
+          "definition": "A training regularization method applied to sub-layer outputs and summed embeddings/positional encodings (Pdrop = 0.1 in the base model) that helps avoid over-fitting.",
+          "origin": "PAPER",
+          "evidence_ids": [
+            "doc_62a1a77733fc8fcd__ev_0095",
+            "doc_62a1a77733fc8fcd__ev_0109",
+            "doc_62a1a77733fc8fcd__ev_0130"
+          ]
+        },
+        {
+          "term": "Label smoothing",
+          "definition": "A training regularization technique (with value 0.1) that causes the model to learn to be more unsure, hurting perplexity while improving accuracy and BLEU score.",
+          "origin": "PAPER",
+          "evidence_ids": [
+            "doc_62a1a77733fc8fcd__ev_0110"
+          ]
+        },
+        {
+          "term": "Perplexity (PPL)",
+          "definition": "A metric reported per-wordpiece under byte-pair encoding on the newstest2013 development set (4.92 for the base model and 4.33 for the big model).",
+          "origin": "PAPER",
+          "evidence_ids": [
+            "doc_62a1a77733fc8fcd__ev_0118",
+            "doc_62a1a77733fc8fcd__ev_0523"
+          ]
+        },
+        {
+          "term": "Constituency parsing",
+          "definition": "Working out the grammatical structure of a sentence, such as which words group together into phrases.",
+          "origin": "GENERAL_KNOWLEDGE",
+          "evidence_ids": []
+        },
+        {
+          "term": "Beam search",
+          "definition": "A decoding procedure used during inference with beam size 4 and length penalty 0.6 for translation, or beam size 21 and length penalty 0.3 for parsing.",
+          "origin": "PAPER",
+          "evidence_ids": [
+            "doc_62a1a77733fc8fcd__ev_0113",
+            "doc_62a1a77733fc8fcd__ev_0137"
+          ]
+        }
+      ],
+      "evidence_ids": [
+        "doc_62a1a77733fc8fcd__ev_0016",
+        "doc_62a1a77733fc8fcd__ev_0061",
+        "doc_62a1a77733fc8fcd__ev_0074",
+        "doc_62a1a77733fc8fcd__ev_0078",
+        "doc_62a1a77733fc8fcd__ev_0089",
+        "doc_62a1a77733fc8fcd__ev_0090",
+        "doc_62a1a77733fc8fcd__ev_0095",
+        "doc_62a1a77733fc8fcd__ev_0097",
+        "doc_62a1a77733fc8fcd__ev_0107",
+        "doc_62a1a77733fc8fcd__ev_0109",
+        "doc_62a1a77733fc8fcd__ev_0110",
+        "doc_62a1a77733fc8fcd__ev_0111",
+        "doc_62a1a77733fc8fcd__ev_0112",
+        "doc_62a1a77733fc8fcd__ev_0113",
+        "doc_62a1a77733fc8fcd__ev_0114",
+        "doc_62a1a77733fc8fcd__ev_0115",
+        "doc_62a1a77733fc8fcd__ev_0118",
+        "doc_62a1a77733fc8fcd__ev_0128",
+        "doc_62a1a77733fc8fcd__ev_0129",
+        "doc_62a1a77733fc8fcd__ev_0130",
+        "doc_62a1a77733fc8fcd__ev_0131",
+        "doc_62a1a77733fc8fcd__ev_0132",
+        "doc_62a1a77733fc8fcd__ev_0135",
+        "doc_62a1a77733fc8fcd__ev_0136",
+        "doc_62a1a77733fc8fcd__ev_0137",
+        "doc_62a1a77733fc8fcd__ev_0138",
+        "doc_62a1a77733fc8fcd__ev_0139",
+        "doc_62a1a77733fc8fcd__ev_0522",
+        "doc_62a1a77733fc8fcd__ev_0523",
+        "doc_62a1a77733fc8fcd__ev_0524"
+      ],
+      "source_block_ids": [],
+      "status": "READY",
+      "validator_status": "PASSED",
+      "check": null,
+      "widgets": [],
+      "why_this_design": null,
+      "why_evidence_ids": [],
+      "why_checked": false,
+      "error": null
+    },
+    {
+      "id": "chapter_06_limits_takeaways",
+      "kind": "LIMITS_TAKEAWAYS",
+      "title": "Limits and takeaways",
+      "simple_text": "The Transformer turns one sequence into another using attention, without recurrence or convolutions, and was tested mainly on translation. It can be trained significantly faster than models based on recurrent or convolutional layers, and it set what were then new best translation scores.\n\nSelf-attention gets expensive on very long inputs, because the work in each layer grows with the square of the input length. Self-attention layers are faster than recurrent ones when the input is shorter than the size of the model's internal representation, which the authors say is most often the case. The authors plan to study attention that looks only at a local neighborhood, to handle large inputs such as images, audio and video efficiently.\n\nThe model still generates its output one symbol at a time, and making generation less sequential is another of the authors' research goals.\n\nIn the experiments, using too many attention heads or smaller keys hurt quality. The authors suggest that a more sophisticated way of comparing queries and keys than the dot product may help.\n\nOn English parsing, two earlier models in the paper's comparison still scored higher than the Transformer: the Recurrent Neural Network Grammar and a multi-task model by Luong and colleagues.",
+      "technical_text": "The Transformer demonstrates that sequence transduction models based solely on multi-head self-attention can replace recurrent and convolutional layers, yielding superior translation quality on WMT 2014 EN-DE and EN-FR, training significantly faster than recurrent or convolutional architectures, and generalizing well to English constituency parsing. Nevertheless, the paper describes trade-offs and leaves some questions to future work. First, self-attention incurs O(n^2 * d) per-layer complexity, making it faster than recurrent layers only when sequence length n is smaller than representation dimensionality d; extending the architecture to very long sequences and non-text modalities such as images, audio, and video remains future work requiring local, restricted self-attention over a neighborhood of size r (which increases maximum path length from O(1) to O(n/r)). Second, while training is highly parallelizable, decoding remains auto-regressive, generating one symbol at a time; reducing sequentiality during generation is left as an open research goal. Third, averaging attention-weighted positions reduces effective resolution (partially counteracted by multi-head attention), and ablation experiments show that both excessive head counts and small key dimensions d_k degrade performance, suggesting that determining query-key compatibility is non-trivial and a more sophisticated compatibility function than dot product may be beneficial. Lastly, on WSJ Section 23 constituency parsing, the 4-layer Transformer trails the generative Recurrent Neural Network Grammar and the multi-task model of Luong et al.",
+      "analogy": "Think of it like a meeting where everyone can listen to everyone else in the room at the same time instead of passing notes down a row. That makes reaching decisions much faster for a small group, but if thousands of people packed into the hall, having everyone compare notes with everyone else at once would become overwhelming—so you would eventually need smaller local circles.",
+      "diagram": null,
+      "diagram_source": "none",
+      "steps": [],
+      "takeaway": "The Transformer shows that a model built on parallel self-attention can beat slower recurrent and convolutional models on translation, though its all-to-all comparisons remain costly for very long inputs and its output generation is still sequential.",
+      "key_points": [
+        "All-to-all self-attention scales quadratically with sequence length, making it costly for very long inputs such as images, audio, or video unless restricted to local neighborhoods.",
+        "Although training is highly parallelizable, output decoding remains auto-regressive (one symbol at a time), which the authors aim to make less sequential in future work.",
+        "Averaging attention-weighted positions reduces effective resolution, and smaller key dimensions hurt quality, suggesting limits to simple dot-product compatibility.",
+        "Despite these caveats, dispensing with recurrence and convolutions cuts training time sharply, sets new translation benchmarks, and generalizes to constituency parsing."
+      ],
+      "glossary": [
+        {
+          "term": "Auto-regressive",
+          "definition": "Generating an output sequence one symbol at a time, using previously generated symbols as additional input for the next step.",
+          "origin": "PAPER",
+          "evidence_ids": [
+            "doc_62a1a77733fc8fcd__ev_0028"
+          ]
+        },
+        {
+          "term": "Restricted self-attention",
+          "definition": "A proposed self-attention variant that limits each position to attending only to a neighborhood of size r around it to handle very long sequences.",
+          "origin": "PAPER",
+          "evidence_ids": [
+            "doc_62a1a77733fc8fcd__ev_0072",
+            "doc_62a1a77733fc8fcd__ev_0085"
+          ]
+        },
+        {
+          "term": "Compatibility function",
+          "definition": "The mathematical rule—such as a scaled dot product—that compares a query against keys to compute attention weights.",
+          "origin": "PAPER",
+          "evidence_ids": [
+            "doc_62a1a77733fc8fcd__ev_0038",
+            "doc_62a1a77733fc8fcd__ev_0130"
+          ]
+        },
+        {
+          "term": "Maximum path length",
+          "definition": "The longest number of steps forward and backward signals must traverse between any two input and output positions in a network.",
+          "origin": "PAPER",
+          "evidence_ids": [
+            "doc_62a1a77733fc8fcd__ev_0071",
+            "doc_62a1a77733fc8fcd__ev_0082"
+          ]
+        },
+        {
+          "term": "English constituency parsing",
+          "definition": "A language task that breaks a sentence into a nested tree of grammatical phrases, such as noun phrases and verb phrases.",
+          "origin": "GENERAL_KNOWLEDGE",
+          "evidence_ids": []
+        },
+        {
+          "term": "Modality",
+          "definition": "A distinct type or format of data, such as text, images, audio, or video.",
+          "origin": "GENERAL_KNOWLEDGE",
+          "evidence_ids": []
+        }
+      ],
+      "evidence_ids": [
+        "doc_62a1a77733fc8fcd__ev_0016",
+        "doc_62a1a77733fc8fcd__ev_0024",
+        "doc_62a1a77733fc8fcd__ev_0028",
+        "doc_62a1a77733fc8fcd__ev_0072",
+        "doc_62a1a77733fc8fcd__ev_0083",
+        "doc_62a1a77733fc8fcd__ev_0085",
+        "doc_62a1a77733fc8fcd__ev_0129",
+        "doc_62a1a77733fc8fcd__ev_0130",
+        "doc_62a1a77733fc8fcd__ev_0138",
+        "doc_62a1a77733fc8fcd__ev_0140",
+        "doc_62a1a77733fc8fcd__ev_0141",
+        "doc_62a1a77733fc8fcd__ev_0142"
+      ],
+      "source_block_ids": [],
+      "status": "READY",
+      "validator_status": "PASSED",
+      "check": null,
+      "widgets": [],
+      "why_this_design": null,
+      "why_evidence_ids": [],
+      "why_checked": false,
+      "error": null
+    }
+  ]
+}
