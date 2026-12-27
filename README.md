@@ -51,7 +51,7 @@ flowchart LR
 ## Status
 
 - [x] Write, check and rewrite process
-- [ ] *Attention Is All You Need*: 192 claims, final re-check in progress after corrections
+- [ ] *Attention Is All You Need*: 192 claims checked, final human read in progress
 - [ ] *Attention Is All You Need*: final human review
 - [ ] LoRA and QLoRA
 - [ ] Public website

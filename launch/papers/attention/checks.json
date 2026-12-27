@@ -494,6 +494,21 @@
         }
       ]
     },
+    "key_point:1695d4600673542f": {
+      "key": "key_point:1695d4600673542f",
+      "status": "SUPPORTED",
+      "rationale": "The evidence confirms that recurrent models operate sequentially across symbol positions, which prevents parallelization, and table 1 shows their path length increases linearly with sequence length.",
+      "sources": [
+        {
+          "evidence_id": "doc_62a1a77733fc8fcd__ev_0021",
+          "quote": "This inherently sequential nature precludes parallelization within training examples"
+        },
+        {
+          "evidence_id": "doc_62a1a77733fc8fcd__ev_0083",
+          "quote": "whereas a recurrent layer requires O(n) sequential operations."
+        }
+      ]
+    },
     "key_point:16bba5b9ed0c3351": {
       "key": "key_point:16bba5b9ed0c3351",
       "status": "SUPPORTED",
@@ -569,6 +584,17 @@
         {
           "evidence_id": "doc_62a1a77733fc8fcd__ev_0016",
           "quote": "We show that the Transformer generalizes well to other tasks by applying it successfully to English constituency parsing both with large and limited training data."
+        }
+      ]
+    },
+    "key_point:496414cb206e320a": {
+      "key": "key_point:496414cb206e320a",
+      "status": "SUPPORTED",
+      "rationale": "The evidence confirms that positional encodings are added to the input embeddings so the model can use sequence order without recurrence.",
+      "sources": [
+        {
+          "evidence_id": "doc_62a1a77733fc8fcd__ev_0073",
+          "quote": "in order for the model to make use of the order of the sequence, we must inject some information about the relative or absolute position of the tokens in the sequence. To this end, we add \"positional encodings\" to the input embeddings"
         }
       ]
     },
@@ -902,6 +928,17 @@
         }
       ]
     },
+    "key_point:eab335947d8ebec8": {
+      "key": "key_point:eab335947d8ebec8",
+      "status": "SUPPORTED",
+      "rationale": "The evidence explicitly states that a self-attention layer connects all positions with a constant number of sequentially executed operations.",
+      "sources": [
+        {
+          "evidence_id": "doc_62a1a77733fc8fcd__ev_0083",
+          "quote": "a self-attention layer connects all positions with a constant number of sequentially executed operations"
+        }
+      ]
+    },
     "key_point:ed809d7808f336d7": {
       "key": "key_point:ed809d7808f336d7",
       "status": "SUPPORTED",
@@ -931,6 +968,21 @@
         {
           "evidence_id": "doc_62a1a77733fc8fcd__ev_0024",
           "quote": "reduced effective resolution due to averaging attention-weighted positions, an effect we counteract with Multi-Head Attention as described in section 3.2."
+        }
+      ]
+    },
+    "key_point:f824de0cd02c21bf": {
+      "key": "key_point:f824de0cd02c21bf",
+      "status": "SUPPORTED",
+      "rationale": "The evidence states that the Transformer dispenses entirely with recurrence and convolutions, relying on attention and applying feed-forward networks to each position separately.",
+      "sources": [
+        {
+          "evidence_id": "doc_62a1a77733fc8fcd__ev_0016",
+          "quote": "dispensing with recurrence and convolutions entirely."
+        },
+        {
+          "evidence_id": "doc_62a1a77733fc8fcd__ev_0066",
+          "quote": "each of the layers in our encoder and decoder contains a fully connected feed-forward network, which is applied to each position separately and identically."
         }
       ]
     },
@@ -1211,6 +1263,28 @@
         }
       ]
     },
+    "simple:27c987c3cc9d1ab9": {
+      "key": "simple:27c987c3cc9d1ab9",
+      "status": "SUPPORTED",
+      "rationale": "The evidence directly states that the Transformer trains significantly faster than recurrent or convolutional architectures and set new state-of-the-art BLEU scores.",
+      "sources": [
+        {
+          "evidence_id": "doc_62a1a77733fc8fcd__ev_0141",
+          "quote": "For translation tasks, the Transformer can be trained significantly faster than architectures based on recurrent or convolutional layers."
+        }
+      ]
+    },
+    "simple:29a9b0fb16297a2e": {
+      "key": "simple:29a9b0fb16297a2e",
+      "status": "SUPPORTED",
+      "rationale": "The evidence explicitly states that bigger models performed better and dropout was very helpful in preventing overfitting.",
+      "sources": [
+        {
+          "evidence_id": "doc_62a1a77733fc8fcd__ev_0130",
+          "quote": "We further observe in rows (C) and (D) that, as expected, bigger models are better, and dropout is very helpful in avoiding over-fitting."
+        }
+      ]
+    },
     "simple:2ab90bd2cf5889e7": {
       "key": "simple:2ab90bd2cf5889e7",
       "status": "SUPPORTED",
@@ -1311,6 +1385,28 @@
         }
       ]
     },
+    "simple:38b8a906aed38485": {
+      "key": "simple:38b8a906aed38485",
+      "status": "SUPPORTED",
+      "rationale": "The authors state their plan to investigate restricted attention mechanisms to handle large inputs such as images, audio, and video.",
+      "sources": [
+        {
+          "evidence_id": "doc_62a1a77733fc8fcd__ev_0142",
+          "quote": "investigate local, restricted attention mechanisms to efficiently handle large inputs and outputs such as images, audio and video."
+        }
+      ]
+    },
+    "simple:3a1a09e93e4b58ed": {
+      "key": "simple:3a1a09e93e4b58ed",
+      "status": "SUPPORTED",
+      "rationale": "The evidence mentions that attention heads attend to a distant dependency completing a phrase with the verb 'making'.",
+      "sources": [
+        {
+          "evidence_id": "doc_62a1a77733fc8fcd__ev_0294",
+          "quote": "Many of the attention heads attend to a distant dependency of the verb ‘making’, completing the phrase"
+        }
+      ]
+    },
     "simple:3b66c16a6ab59828": {
       "key": "simple:3b66c16a6ab59828",
       "status": "SUPPORTED",
@@ -1351,6 +1447,17 @@
         {
           "evidence_id": "doc_62a1a77733fc8fcd__ev_0021",
           "quote": "This inherently sequential nature precludes parallelization within training examples"
+        }
+      ]
+    },
+    "simple:3d76bc576d82bc11": {
+      "key": "simple:3d76bc576d82bc11",
+      "status": "SUPPORTED",
+      "rationale": "The text explicitly states self-attention layers are faster than recurrent ones when sequence length n is smaller than representation dimensionality d, which is most often the case.",
+      "sources": [
+        {
+          "evidence_id": "doc_62a1a77733fc8fcd__ev_0085",
+          "quote": "length n is smaller than the representation dimensionality d, which is most often the case with sentence representations"
         }
       ]
     },
@@ -1456,6 +1563,17 @@
         }
       ]
     },
+    "simple:432577f229638832": {
+      "key": "simple:432577f229638832",
+      "status": "SUPPORTED",
+      "rationale": "The evidence directly states that a self-attention layer connects all positions with a constant number of sequential operations.",
+      "sources": [
+        {
+          "evidence_id": "doc_62a1a77733fc8fcd__ev_0083",
+          "quote": "a self-attention layer connects all positions with a constant number of sequentially executed operations"
+        }
+      ]
+    },
     "simple:4461f8b30cb0071f": {
       "key": "simple:4461f8b30cb0071f",
       "status": "SUPPORTED",
@@ -1534,6 +1652,28 @@
       "key": "simple:51e38757f95988f7",
       "status": "SUPPORTED",
       "rationale": "The authors state that a more sophisticated compatibility function than the dot product may be beneficial.",
+      "sources": [
+        {
+          "evidence_id": "doc_62a1a77733fc8fcd__ev_0130",
+          "quote": "a more sophisticated compatibility function than dot product may be beneficial."
+        }
+      ]
+    },
+    "simple:52d2e75ff32b232d": {
+      "key": "simple:52d2e75ff32b232d",
+      "status": "SUPPORTED",
+      "rationale": "The evidence explicitly notes that individual attention heads learn to perform different tasks.",
+      "sources": [
+        {
+          "evidence_id": "doc_62a1a77733fc8fcd__ev_0087",
+          "quote": "individual attention heads clearly learn to perform different tasks"
+        }
+      ]
+    },
+    "simple:5426452720598192": {
+      "key": "simple:5426452720598192",
+      "status": "SUPPORTED",
+      "rationale": "The authors explicitly suggest that a more sophisticated compatibility function than dot product may be beneficial.",
       "sources": [
         {
           "evidence_id": "doc_62a1a77733fc8fcd__ev_0130",
@@ -1627,6 +1767,17 @@
         }
       ]
     },
+    "simple:63de47e6780d2e35": {
+      "key": "simple:63de47e6780d2e35",
+      "status": "SUPPORTED",
+      "rationale": "The evidence shows translation results evaluated using BLEU scores for both English-to-German and English-to-French tasks.",
+      "sources": [
+        {
+          "evidence_id": "doc_62a1a77733fc8fcd__ev_0522",
+          "quote": "Table 2: The Transformer achieves better BLEU scores than previous state-of-the-art models on the English-to-German and English-to-French newstest2014 tests at a fraction of the training cost."
+        }
+      ]
+    },
     "simple:6a93d0d2552a1dbd": {
       "key": "simple:6a93d0d2552a1dbd",
       "status": "SUPPORTED",
@@ -1676,6 +1827,17 @@
         }
       ]
     },
+    "simple:6e7e100dd7eeb491": {
+      "key": "simple:6e7e100dd7eeb491",
+      "status": "SUPPORTED",
+      "rationale": "The evidence confirms that recurrent models generate hidden states as a function of the previous hidden state along sequential computation steps.",
+      "sources": [
+        {
+          "evidence_id": "doc_62a1a77733fc8fcd__ev_0021",
+          "quote": "they generate a sequence of hidden states ht, as a function of the previous hidden state ht−1 and the input for position t."
+        }
+      ]
+    },
     "simple:6fbf7415880b5a22": {
       "key": "simple:6fbf7415880b5a22",
       "status": "SUPPORTED",
@@ -1706,6 +1868,32 @@
         {
           "evidence_id": "doc_62a1a77733fc8fcd__ev_0142",
           "quote": "investigate local, restricted attention mechanisms to efficiently handle large inputs and outputs such as images, audio and video."
+        }
+      ]
+    },
+    "simple:74ef458d206ea949": {
+      "key": "simple:74ef458d206ea949",
+      "status": "SUPPORTED",
+      "rationale": "The evidence describes two attention heads involved in anaphora resolution for the word 'its'.",
+      "sources": [
+        {
+          "evidence_id": "doc_62a1a77733fc8fcd__ev_0519",
+          "quote": "Two attention heads, also in layer 5 of 6, apparently involved in anaphora resolution."
+        }
+      ]
+    },
+    "simple:772b822df08acf8d": {
+      "key": "simple:772b822df08acf8d",
+      "status": "SUPPORTED",
+      "rationale": "The evidence confirms that the base model trained in 12 hours surpassed all previously published models and ensembles on this task.",
+      "sources": [
+        {
+          "evidence_id": "doc_62a1a77733fc8fcd__ev_0111",
+          "quote": "Even our base model surpasses all previously published models and ensembles, at a fraction of the training cost of any of the competitive models."
+        },
+        {
+          "evidence_id": "doc_62a1a77733fc8fcd__ev_0090",
+          "quote": "We trained the base models for a total of 100,000 steps or 12 hours."
         }
       ]
     },
@@ -1842,6 +2030,21 @@
         }
       ]
     },
+    "simple:82933457ea77e22a": {
+      "key": "simple:82933457ea77e22a",
+      "status": "SUPPORTED",
+      "rationale": "The evidence confirms that Multi-Head Attention, consisting of several parallel attention layers (heads), counteracts reduced effective resolution.",
+      "sources": [
+        {
+          "evidence_id": "doc_62a1a77733fc8fcd__ev_0037",
+          "quote": "Multi-Head Attention consists of several attention layers running in parallel."
+        },
+        {
+          "evidence_id": "doc_62a1a77733fc8fcd__ev_0024",
+          "quote": "an effect we counteract with Multi-Head Attention"
+        }
+      ]
+    },
     "simple:829cad4a2fe5c417": {
       "key": "simple:829cad4a2fe5c417",
       "status": "SUPPORTED",
@@ -1850,6 +2053,17 @@
         {
           "evidence_id": "doc_62a1a77733fc8fcd__ev_0129",
           "quote": "While single-head attention is 0.9 BLEU worse than the best setting"
+        }
+      ]
+    },
+    "simple:857a1f54f0cda97e": {
+      "key": "simple:857a1f54f0cda97e",
+      "status": "SUPPORTED",
+      "rationale": "The evidence states that the sequential nature of recurrent models precludes parallelization within training examples.",
+      "sources": [
+        {
+          "evidence_id": "doc_62a1a77733fc8fcd__ev_0021",
+          "quote": "This inherently sequential nature precludes parallelization within training examples"
         }
       ]
     },
@@ -1865,6 +2079,28 @@
         {
           "evidence_id": "doc_62a1a77733fc8fcd__ev_0025",
           "quote": "Self-attention, sometimes called intra-attention is an attention mechanism relating different positions of a single sequence in order to compute a representation of the sequence."
+        }
+      ]
+    },
+    "simple:87dd9f67e548009d": {
+      "key": "simple:87dd9f67e548009d",
+      "status": "SUPPORTED",
+      "rationale": "The evidence states that single-head attention achieved a 0.9 BLEU lower score than the best setting.",
+      "sources": [
+        {
+          "evidence_id": "doc_62a1a77733fc8fcd__ev_0129",
+          "quote": "single-head attention is 0.9 BLEU worse than the best setting"
+        }
+      ]
+    },
+    "simple:8998b5ba596a6dd9": {
+      "key": "simple:8998b5ba596a6dd9",
+      "status": "SUPPORTED",
+      "rationale": "The evidence explains that positional encodings are added to inject sequence order information into the model.",
+      "sources": [
+        {
+          "evidence_id": "doc_62a1a77733fc8fcd__ev_0073",
+          "quote": "in order for the model to make use of the order of the sequence, we must inject some information about the relative or absolute position of the tokens in the sequence."
         }
       ]
     },
@@ -2002,6 +2238,17 @@
         }
       ]
     },
+    "simple:9934e859718e3455": {
+      "key": "simple:9934e859718e3455",
+      "status": "SUPPORTED",
+      "rationale": "The evidence confirms that the authors varied base model components to evaluate the importance of different architecture choices.",
+      "sources": [
+        {
+          "evidence_id": "doc_62a1a77733fc8fcd__ev_0115",
+          "quote": "To evaluate the importance of different components of the Transformer, we varied our base model in different ways, measuring the change in performance"
+        }
+      ]
+    },
     "simple:9a4be3c9785b1278": {
       "key": "simple:9a4be3c9785b1278",
       "status": "SUPPORTED",
@@ -2010,6 +2257,17 @@
         {
           "evidence_id": "doc_62a1a77733fc8fcd__ev_0024",
           "quote": "This makes it more difficult to learn dependencies between distant positions"
+        }
+      ]
+    },
+    "simple:9a61b67555d4232d": {
+      "key": "simple:9a61b67555d4232d",
+      "status": "SUPPORTED",
+      "rationale": "The evidence notes the cost of reduced effective resolution caused by averaging attention-weighted positions.",
+      "sources": [
+        {
+          "evidence_id": "doc_62a1a77733fc8fcd__ev_0024",
+          "quote": "at the cost of reduced effective resolution due to averaging attention-weighted positions"
         }
       ]
     },
@@ -2036,6 +2294,17 @@
         {
           "evidence_id": "doc_62a1a77733fc8fcd__ev_0129",
           "quote": "While single-head attention is 0.9 BLEU worse than the best setting, quality also drops off with too many heads."
+        }
+      ]
+    },
+    "simple:a1220e33880002b3": {
+      "key": "simple:a1220e33880002b3",
+      "status": "SUPPORTED",
+      "rationale": "The paper explicitly states that the big model scored 28.4 BLEU on English-to-German (more than 2.0 BLEU over previous best results) after 3.5 days on 8 P100 GPUs.",
+      "sources": [
+        {
+          "evidence_id": "doc_62a1a77733fc8fcd__ev_0111",
+          "quote": "the big transformer model (Transformer (big) in Table 2) outperforms the best previously reported models (including ensembles) by more than 2.0 BLEU, establishing a new state-of-the-art BLEU score of 28.4."
         }
       ]
     },
@@ -2072,6 +2341,21 @@
         }
       ]
     },
+    "simple:a77216187e8f5c4c": {
+      "key": "simple:a77216187e8f5c4c",
+      "status": "SUPPORTED",
+      "rationale": "Ablation results in Table 3 show performance drops off with too many heads or smaller key size dk.",
+      "sources": [
+        {
+          "evidence_id": "doc_62a1a77733fc8fcd__ev_0129",
+          "quote": "quality also drops off with too many heads."
+        },
+        {
+          "evidence_id": "doc_62a1a77733fc8fcd__ev_0130",
+          "quote": "reducing the attention key size dk hurts model quality."
+        }
+      ]
+    },
     "simple:a828f542270bd6ca": {
       "key": "simple:a828f542270bd6ca",
       "status": "SUPPORTED",
@@ -2102,6 +2386,17 @@
         {
           "evidence_id": "doc_62a1a77733fc8fcd__ev_0522",
           "quote": "The Transformer achieves better BLEU scores than previous state-of-the-art models on the English-to-German and English-to-French newstest2014 tests at a fraction of the training cost."
+        }
+      ]
+    },
+    "simple:ae7a078cab49c2ad": {
+      "key": "simple:ae7a078cab49c2ad",
+      "status": "SUPPORTED",
+      "rationale": "The evidence supports that the Transformer relies solely on attention without recurrence or convolutions, and was evaluated primarily on translation tasks.",
+      "sources": [
+        {
+          "evidence_id": "doc_62a1a77733fc8fcd__ev_0016",
+          "quote": "We propose a new simple network architecture, the Transformer, based solely on attention mechanisms, dispensing with recurrence and convolutions entirely."
         }
       ]
     },
@@ -2212,6 +2507,32 @@
         }
       ]
     },
+    "simple:b88d19f9e7b6baed": {
+      "key": "simple:b88d19f9e7b6baed",
+      "status": "SUPPORTED",
+      "rationale": "The evidence confirms the auto-regressive model generates output symbols one at a time and notes reducing sequentiality as a future goal.",
+      "sources": [
+        {
+          "evidence_id": "doc_62a1a77733fc8fcd__ev_0142",
+          "quote": "Making generation less sequential is another research goals of ours."
+        }
+      ]
+    },
+    "simple:bcb79ce3470b8d6d": {
+      "key": "simple:bcb79ce3470b8d6d",
+      "status": "SUPPORTED",
+      "rationale": "The evidence shows the semi-supervised 4-layer Transformer scored 92.7 F1 on parsing Section 23 without task-specific tuning, placing behind only Recurrent Neural Network Grammar models and Luong et al.",
+      "sources": [
+        {
+          "evidence_id": "doc_62a1a77733fc8fcd__ev_0138",
+          "quote": "Our results in Table 4 show that despite the lack of task-specific tuning our model performs surprisingly well, yielding better results than all previously reported models with the exception of the Recurrent Neural Network Grammar"
+        },
+        {
+          "evidence_id": "doc_62a1a77733fc8fcd__ev_0524",
+          "quote": "Transformer (4 layers)\tsemi-supervised\t92.7"
+        }
+      ]
+    },
     "simple:bccf6c009881d2f9": {
       "key": "simple:bccf6c009881d2f9",
       "status": "SUPPORTED",
@@ -2242,6 +2563,17 @@
         {
           "evidence_id": "doc_62a1a77733fc8fcd__ev_0021",
           "quote": "Recurrent models typically factor computation along the symbol positions of the input and output sequences."
+        }
+      ]
+    },
+    "simple:bec95f293da7094e": {
+      "key": "simple:bec95f293da7094e",
+      "status": "SUPPORTED",
+      "rationale": "The authors report that single-head attention lowered performance compared to the best setting and quality dropped with too many heads.",
+      "sources": [
+        {
+          "evidence_id": "doc_62a1a77733fc8fcd__ev_0129",
+          "quote": "While single-head attention is 0.9 BLEU worse than the best setting, quality also drops off with too many heads."
         }
       ]
     },
@@ -2415,6 +2747,17 @@
         }
       ]
     },
+    "simple:ce84ac4e0d02b6ea": {
+      "key": "simple:ce84ac4e0d02b6ea",
+      "status": "SUPPORTED",
+      "rationale": "The evidence confirms the big Transformer surpassed previously reported models and the base model surpassed published models at a fraction of training cost.",
+      "sources": [
+        {
+          "evidence_id": "doc_62a1a77733fc8fcd__ev_0111",
+          "quote": "Even our base model surpasses all previously published models and ensembles, at a fraction of the training cost of any of the competitive models."
+        }
+      ]
+    },
     "simple:ceaae1e7ab682918": {
       "key": "simple:ceaae1e7ab682918",
       "status": "SUPPORTED",
@@ -2456,6 +2799,17 @@
         {
           "evidence_id": "doc_62a1a77733fc8fcd__ev_0023",
           "quote": "eschewing recurrence and instead relying entirely on an attention mechanism to draw global dependencies between input and output."
+        }
+      ]
+    },
+    "simple:d4b443706520c206": {
+      "key": "simple:d4b443706520c206",
+      "status": "SUPPORTED",
+      "rationale": "The evidence states that in convolutional models, operations grow with distance, making distant dependencies harder to learn.",
+      "sources": [
+        {
+          "evidence_id": "doc_62a1a77733fc8fcd__ev_0024",
+          "quote": "the number of operations required to relate signals from two arbitrary input or output positions grows in the distance between positions"
         }
       ]
     },
@@ -2624,6 +2978,17 @@
         }
       ]
     },
+    "simple:e4f68c92bb268663": {
+      "key": "simple:e4f68c92bb268663",
+      "status": "SUPPORTED",
+      "rationale": "The evidence states that experiments were conducted on two machine translation tasks and that the model was successfully applied to English constituency parsing.",
+      "sources": [
+        {
+          "evidence_id": "doc_62a1a77733fc8fcd__ev_0016",
+          "quote": "Experiments on two machine translation tasks show these models to be superior in quality while being more parallelizable and requiring significantly less time to train."
+        }
+      ]
+    },
     "simple:e6b5a98631c6176b": {
       "key": "simple:e6b5a98631c6176b",
       "status": "SUPPORTED",
@@ -2643,6 +3008,17 @@
         {
           "evidence_id": "doc_62a1a77733fc8fcd__ev_0111",
           "quote": "outperforms the best previously reported models (including ensembles) by more than 2.0 BLEU, establishing a new state-of-the-art BLEU score of 28.4."
+        }
+      ]
+    },
+    "simple:e810ee51b760268e": {
+      "key": "simple:e810ee51b760268e",
+      "status": "SUPPORTED",
+      "rationale": "Table 1 shows per-layer complexity of self-attention is quadratic with sequence length, and the text notes performance considerations for very long sequences.",
+      "sources": [
+        {
+          "evidence_id": "doc_62a1a77733fc8fcd__ev_0085",
+          "quote": "To improve computational performance for tasks involving very long sequences, self-attention could be restricted"
         }
       ]
     },
@@ -2753,6 +3129,17 @@
       "rationale": "The evidence does not contain the phrase or explicitly state that the authors admit several limits.",
       "sources": []
     },
+    "simple:f78c77191e324c99": {
+      "key": "simple:f78c77191e324c99",
+      "status": "SUPPORTED",
+      "rationale": "Table 4 and text confirm that the Recurrent Neural Network Grammar and Luong et al.'s multi-task model achieved higher F1 scores than the Transformer on constituency parsing.",
+      "sources": [
+        {
+          "evidence_id": "doc_62a1a77733fc8fcd__ev_0138",
+          "quote": "yielding better results than all previously reported models with the exception of the Recurrent Neural Network Grammar [8]."
+        }
+      ]
+    },
     "simple:fb696331f65fc0d9": {
       "key": "simple:fb696331f65fc0d9",
       "status": "SUPPORTED",
@@ -2772,6 +3159,17 @@
         {
           "evidence_id": "doc_62a1a77733fc8fcd__ev_0016",
           "quote": "superior in quality while being more parallelizable and requiring significantly less time to train."
+        }
+      ]
+    },
+    "simple:fbc8843813e7319f": {
+      "key": "simple:fbc8843813e7319f",
+      "status": "SUPPORTED",
+      "rationale": "The evidence supports that the big model achieved a 41.8 BLEU state-of-the-art score on English-to-French translation at a small fraction of previous training costs.",
+      "sources": [
+        {
+          "evidence_id": "doc_62a1a77733fc8fcd__ev_0016",
+          "quote": "On the WMT 2014 English-to-French translation task, our model establishes a new single-model state-of-the-art BLEU score of 41.8 after training for 3.5 days on eight GPUs, a small fraction of the training costs of the best models from the literature."
         }
       ]
     },
@@ -2812,6 +3210,17 @@
         }
       ]
     },
+    "step:07254da9a94c22a5": {
+      "key": "step:07254da9a94c22a5",
+      "status": "SUPPORTED",
+      "rationale": "The evidence confirms that positional encodings supply position information to the model since it lacks recurrent or sequential processing.",
+      "sources": [
+        {
+          "evidence_id": "doc_62a1a77733fc8fcd__ev_0073",
+          "quote": "Since our model contains no recurrence and no convolution, in order for the model to make use of the order of the sequence, we must inject some information about the relative or absolute position of the tokens in the sequence."
+        }
+      ]
+    },
     "step:09e707fae9793e77": {
       "key": "step:09e707fae9793e77",
       "status": "SUPPORTED",
@@ -2831,6 +3240,21 @@
         {
           "evidence_id": "doc_62a1a77733fc8fcd__ev_0083",
           "quote": "As noted in Table 1, a self-attention layer connects all positions with a constant number of sequentially executed operations, whereas a recurrent layer requires O(n) sequential operations."
+        }
+      ]
+    },
+    "step:195b1e44ae4c213e": {
+      "key": "step:195b1e44ae4c213e",
+      "status": "SUPPORTED",
+      "rationale": "The evidence shows that the encoder stacks self-attention and feed-forward layers to map the input sequence into continuous representations used by the decoder.",
+      "sources": [
+        {
+          "evidence_id": "doc_62a1a77733fc8fcd__ev_0031",
+          "quote": "The Transformer follows this overall architecture using stacked self-attention and point-wise, fully connected layers for both the encoder and decoder"
+        },
+        {
+          "evidence_id": "doc_62a1a77733fc8fcd__ev_0028",
+          "quote": "the encoder maps an input sequence of symbol representations (x1, ..., xn) to a sequence of continuous representations z = (z1, ..., zn). Given z, the decoder then generates an output sequence"
         }
       ]
     },
@@ -2897,6 +3321,21 @@
         }
       ]
     },
+    "step:399a7bcc6243a066": {
+      "key": "step:399a7bcc6243a066",
+      "status": "SUPPORTED",
+      "rationale": "The evidence explains that the decoder uses attention over both the encoder outputs and the previously generated decoder positions.",
+      "sources": [
+        {
+          "evidence_id": "doc_62a1a77733fc8fcd__ev_0063",
+          "quote": "In \"encoder-decoder attention\" layers, the queries come from the previous decoder layer, and the memory keys and values come from the output of the encoder."
+        },
+        {
+          "evidence_id": "doc_62a1a77733fc8fcd__ev_0065",
+          "quote": "self-attention layers in the decoder allow each position in the decoder to attend to all positions in the decoder up to and including that position."
+        }
+      ]
+    },
     "step:3b5ad55f8b7653c2": {
       "key": "step:3b5ad55f8b7653c2",
       "status": "SUPPORTED",
@@ -2952,6 +3391,21 @@
         }
       ]
     },
+    "step:5063dbc342e8bf64": {
+      "key": "step:5063dbc342e8bf64",
+      "status": "SUPPORTED",
+      "rationale": "The evidence states that the decoder generates symbols one element at a time, trains significantly faster, and achieves superior translation quality.",
+      "sources": [
+        {
+          "evidence_id": "doc_62a1a77733fc8fcd__ev_0028",
+          "quote": "the decoder then generates an output sequence (y1, ..., ym) of symbols one element at a time."
+        },
+        {
+          "evidence_id": "doc_62a1a77733fc8fcd__ev_0016",
+          "quote": "Experiments on two machine translation tasks show these models to be superior in quality while being more parallelizable and requiring significantly less time to train."
+        }
+      ]
+    },
     "step:543882e995d97840": {
       "key": "step:543882e995d97840",
       "status": "SUPPORTED",
@@ -3001,6 +3455,21 @@
         {
           "evidence_id": "doc_62a1a77733fc8fcd__ev_0065",
           "quote": "Similarly, self-attention layers in the decoder allow each position in the decoder to attend to all positions in the decoder up to and including that position."
+        }
+      ]
+    },
+    "step:71268eb4ad4075b2": {
+      "key": "step:71268eb4ad4075b2",
+      "status": "SUPPORTED",
+      "rationale": "The evidence supports that queries are processed simultaneously and self-attention connects all positions in a constant number of sequential operations.",
+      "sources": [
+        {
+          "evidence_id": "doc_62a1a77733fc8fcd__ev_0040",
+          "quote": "In practice, we compute the attention function on a set of queries simultaneously"
+        },
+        {
+          "evidence_id": "doc_62a1a77733fc8fcd__ev_0083",
+          "quote": "a self-attention layer connects all positions with a constant number of sequentially executed operations"
         }
       ]
     },
@@ -3158,6 +3627,28 @@
         }
       ]
     },
+    "takeaway:354a962e33f3761c": {
+      "key": "takeaway:354a962e33f3761c",
+      "status": "SUPPORTED",
+      "rationale": "The evidence supports that the Transformer established state-of-the-art BLEU scores of 28.4 (EN-DE) and 41.8 (EN-FR), with the French model requiring a small fraction of training cost, and generalized well to parsing.",
+      "sources": [
+        {
+          "evidence_id": "doc_62a1a77733fc8fcd__ev_0016",
+          "quote": "On the WMT 2014 English-to-French translation task, our model establishes a new single-model state-of-the-art BLEU score of 41.8 after training for 3.5 days on eight GPUs, a small fraction of the training costs of the best models from the literature."
+        }
+      ]
+    },
+    "takeaway:38515bfefe7011e7": {
+      "key": "takeaway:38515bfefe7011e7",
+      "status": "SUPPORTED",
+      "rationale": "The paper shows parallel self-attention achieves superior translation quality at faster training speeds, while acknowledging quadratic length costs and sequential generation.",
+      "sources": [
+        {
+          "evidence_id": "doc_62a1a77733fc8fcd__ev_0141",
+          "quote": "For translation tasks, the Transformer can be trained significantly faster than architectures based on recurrent or convolutional layers."
+        }
+      ]
+    },
     "takeaway:4fbb9d3d02ffba5f": {
       "key": "takeaway:4fbb9d3d02ffba5f",
       "status": "SUPPORTED",
@@ -3166,6 +3657,17 @@
         {
           "evidence_id": "doc_62a1a77733fc8fcd__ev_0016",
           "quote": "Experiments on two machine translation tasks show these models to be superior in quality while being more parallelizable and requiring significantly less time to train."
+        }
+      ]
+    },
+    "takeaway:5c4e988778e0e6ba": {
+      "key": "takeaway:5c4e988778e0e6ba",
+      "status": "SUPPORTED",
+      "rationale": "The evidence validates that Transformer replaces recurrence with multi-headed self-attention, connecting positions directly, training faster, and attaining state-of-the-art translation scores.",
+      "sources": [
+        {
+          "evidence_id": "doc_62a1a77733fc8fcd__ev_0141",
+          "quote": "the Transformer can be trained significantly faster than architectures based on recurrent or convolutional layers."
         }
       ]
     },
@@ -3302,6 +3804,32 @@
         }
       ]
     },
+    "technical:15e6bef0fe25277b": {
+      "key": "technical:15e6bef0fe25277b",
+      "status": "SUPPORTED",
+      "rationale": "Table 3 shows reducing key dimension dk to 32 yielded 25.4 BLEU and to 16 yielded 25.1 BLEU.",
+      "sources": [
+        {
+          "evidence_id": "doc_62a1a77733fc8fcd__ev_0130",
+          "quote": "In Table 3 rows (B), we observe that reducing the attention key size dk hurts model quality."
+        },
+        {
+          "evidence_id": "doc_62a1a77733fc8fcd__ev_0523",
+          "quote": "32\t\t\t\t\t5.01\t25.4\t60"
+        }
+      ]
+    },
+    "technical:172100f265a67580": {
+      "key": "technical:172100f265a67580",
+      "status": "SUPPORTED",
+      "rationale": "The evidence supports the operational complexity and path length comparisons between self-attention, recurrent, and convolutional layers.",
+      "sources": [
+        {
+          "evidence_id": "doc_62a1a77733fc8fcd__ev_0083",
+          "quote": "a self-attention layer connects all positions with a constant number of sequentially executed operations, whereas a recurrent layer requires O(n) sequential operations."
+        }
+      ]
+    },
     "technical:17f1e7f652beb677": {
       "key": "technical:17f1e7f652beb677",
       "status": "SUPPORTED",
@@ -3420,6 +3948,32 @@
         }
       ]
     },
+    "technical:4c3d6a96b680de0f": {
+      "key": "technical:4c3d6a96b680de0f",
+      "status": "SUPPORTED",
+      "rationale": "The text and Table 3 confirm learned positional embeddings produced 4.92 PPL and 25.7 BLEU, nearly identical to the sinusoidal baseline.",
+      "sources": [
+        {
+          "evidence_id": "doc_62a1a77733fc8fcd__ev_0078",
+          "quote": "We also experimented with using learned positional embeddings [9] instead, and found that the two versions produced nearly identical results"
+        },
+        {
+          "evidence_id": "doc_62a1a77733fc8fcd__ev_0523",
+          "quote": "(E)\t\tpositional embedding instead of sinusoids\tpositional embedding instead of sinusoids\tpositional embedding instead of sinusoids\tpositional embedding instead of sinusoids\tpositional embedding instead of sinusoids\tpositional embedding instead of sinusoids\tpositional embedding instead of sinusoids\t\t4.92\t25.7\t"
+        }
+      ]
+    },
+    "technical:4cfbe8d377b9c78a": {
+      "key": "technical:4cfbe8d377b9c78a",
+      "status": "SUPPORTED",
+      "rationale": "The evidence explicitly describes effective resolution reduction from averaging, counteraction via multi-head attention, and negative impacts of excess heads or small key dimension.",
+      "sources": [
+        {
+          "evidence_id": "doc_62a1a77733fc8fcd__ev_0024",
+          "quote": "albeit at the cost of reduced effective resolution due to averaging attention-weighted positions, an effect we counteract with Multi-Head Attention"
+        }
+      ]
+    },
     "technical:4f871847e5281853": {
       "key": "technical:4f871847e5281853",
       "status": "SUPPORTED",
@@ -3457,6 +4011,25 @@
         }
       ]
     },
+    "technical:57030832bafb4ad3": {
+      "key": "technical:57030832bafb4ad3",
+      "status": "SUPPORTED",
+      "rationale": "The evidence explicitly states that shorter path lengths make long-range dependencies easier to learn and that self-attention is computationally faster than recurrence when sequence length n is smaller than representation dimension d.",
+      "sources": [
+        {
+          "evidence_id": "doc_62a1a77733fc8fcd__ev_0082",
+          "quote": "The shorter these paths between any combination of positions in the input and output sequences, the easier it is to learn long-range dependencies"
+        },
+        {
+          "evidence_id": "doc_62a1a77733fc8fcd__ev_0083",
+          "quote": "self-attention layers are faster than recurrent layers when the sequence"
+        },
+        {
+          "evidence_id": "doc_62a1a77733fc8fcd__ev_0085",
+          "quote": "length n is smaller than the representation dimensionality d, which is most often the case with sentence representations used by state-of-the-art models in machine translations"
+        }
+      ]
+    },
     "technical:58fb024c9dd75450": {
       "key": "technical:58fb024c9dd75450",
       "status": "SUPPORTED",
@@ -3465,6 +4038,36 @@
         {
           "evidence_id": "doc_62a1a77733fc8fcd__ev_0138",
           "quote": "yielding better results than all previously reported models with the exception of the Recurrent Neural Network Grammar [8]."
+        }
+      ]
+    },
+    "technical:5938e17c98616f33": {
+      "key": "technical:5938e17c98616f33",
+      "status": "SUPPORTED",
+      "rationale": "The evidence details that Multi-Head Attention projects queries, keys, and values into parallel subspaces to counteract resolution loss.",
+      "sources": [
+        {
+          "evidence_id": "doc_62a1a77733fc8fcd__ev_0051",
+          "quote": "Multi-head attention allows the model to jointly attend to information from different representation subspaces at different positions."
+        }
+      ]
+    },
+    "technical:5b28333e4e05470c": {
+      "key": "technical:5b28333e4e05470c",
+      "status": "SUPPORTED",
+      "rationale": "The evidence backs all specific numbers and comparisons for WMT 2014 EN-DE big and base configurations.",
+      "sources": [
+        {
+          "evidence_id": "doc_62a1a77733fc8fcd__ev_0111",
+          "quote": "the big transformer model (Transformer (big) in Table 2) outperforms the best previously reported models (including ensembles) by more than 2.0 BLEU, establishing a new state-of-the-art BLEU score of 28.4."
+        },
+        {
+          "evidence_id": "doc_62a1a77733fc8fcd__ev_0522",
+          "quote": "ConvS2S Ensemble [9]\t26.36\t41.29\t7.7 · 1019\t1.2 · 1021"
+        },
+        {
+          "evidence_id": "doc_62a1a77733fc8fcd__ev_0090",
+          "quote": "The big models were trained for 300,000 steps (3.5 days)."
         }
       ]
     },
@@ -3542,6 +4145,17 @@
         }
       ]
     },
+    "technical:6bcf252ea86ad0a1": {
+      "key": "technical:6bcf252ea86ad0a1",
+      "status": "SUPPORTED",
+      "rationale": "The evidence confirms that matrix multiplication optimizes dot-product attention and scaling avoids pushing softmax into small gradient regions.",
+      "sources": [
+        {
+          "evidence_id": "doc_62a1a77733fc8fcd__ev_0045",
+          "quote": "pushing the softmax function into regions where it has extremely small gradients 4. To counteract this effect, we scale the dot products by 1 √dk ."
+        }
+      ]
+    },
     "technical:6e91b457c0c6009a": {
       "key": "technical:6e91b457c0c6009a",
       "status": "SUPPORTED",
@@ -3612,6 +4226,51 @@
         }
       ]
     },
+    "technical:829dd90457e74644": {
+      "key": "technical:829dd90457e74644",
+      "status": "SUPPORTED",
+      "rationale": "Table 3 ablations on newstest2013 confirm the baseline parameters and that single-head (24.9) and 32-head (25.4) settings underperformed 8/16 heads (25.8).",
+      "sources": [
+        {
+          "evidence_id": "doc_62a1a77733fc8fcd__ev_0129",
+          "quote": "While single-head attention is 0.9 BLEU worse than the best setting, quality also drops off with too many heads."
+        },
+        {
+          "evidence_id": "doc_62a1a77733fc8fcd__ev_0523",
+          "quote": "base\t6\t512\t2048\t8\t64\t64\t0.1\t0.1\t100K\t4.92\t25.8\t65"
+        }
+      ]
+    },
+    "technical:9686092e79a3de85": {
+      "key": "technical:9686092e79a3de85",
+      "status": "SUPPORTED",
+      "rationale": "All details, configuration parameters, scores (91.3 WSJ-only, 92.7 semi-supervised), and comparative model rankings match Table 4 and the text.",
+      "sources": [
+        {
+          "evidence_id": "doc_62a1a77733fc8fcd__ev_0132",
+          "quote": "We trained a 4-layer transformer with dmodel = 1024 on the Wall Street Journal (WSJ) portion of the Penn Treebank [25], about 40K training sentences."
+        },
+        {
+          "evidence_id": "doc_62a1a77733fc8fcd__ev_0524",
+          "quote": "Transformer (4 layers)\tsemi-supervised\t92.7"
+        }
+      ]
+    },
+    "technical:96dcc957ae3eb760": {
+      "key": "technical:96dcc957ae3eb760",
+      "status": "SUPPORTED",
+      "rationale": "Table 3 and text support that larger model dimensions achieved 4.33 PPL and 26.4 BLEU (213M parameters), whereas 8 layers gave 25.5 BLEU and Pdrop = 0.0 gave 24.6 BLEU.",
+      "sources": [
+        {
+          "evidence_id": "doc_62a1a77733fc8fcd__ev_0130",
+          "quote": "We further observe in rows (C) and (D) that, as expected, bigger models are better, and dropout is very helpful in avoiding over-fitting."
+        },
+        {
+          "evidence_id": "doc_62a1a77733fc8fcd__ev_0523",
+          "quote": "big\t6\t1024\t4096\t16\t\t\t0.3\t\t300K\t4.33\t26.4\t213"
+        }
+      ]
+    },
     "technical:975d8286e2e44f53": {
       "key": "technical:975d8286e2e44f53",
       "status": "SUPPORTED",
@@ -3653,6 +4312,28 @@
         }
       ]
     },
+    "technical:9d0eb19f1943cec7": {
+      "key": "technical:9d0eb19f1943cec7",
+      "status": "SUPPORTED",
+      "rationale": "The evidence supports the attention visualization observations and parsing performance metrics listed in Table 4.",
+      "sources": [
+        {
+          "evidence_id": "doc_62a1a77733fc8fcd__ev_0016",
+          "quote": "generalizes well to other tasks by applying it successfully to English constituency parsing both with large and limited training data."
+        }
+      ]
+    },
+    "technical:a2b925b3756cb2ce": {
+      "key": "technical:a2b925b3756cb2ce",
+      "status": "SUPPORTED",
+      "rationale": "The paper demonstrates replacing recurrent/convolutional layers with multi-head self-attention, achieving top translation results, faster training, and solid parsing performance.",
+      "sources": [
+        {
+          "evidence_id": "doc_62a1a77733fc8fcd__ev_0016",
+          "quote": "We show that the Transformer generalizes well to other tasks by applying it successfully to English constituency parsing"
+        }
+      ]
+    },
     "technical:a5d9de152525e369": {
       "key": "technical:a5d9de152525e369",
       "status": "SUPPORTED",
@@ -3676,6 +4357,17 @@
         {
           "evidence_id": "doc_62a1a77733fc8fcd__ev_0138",
           "quote": "yielding better results than all previously reported models with the exception of the Recurrent Neural Network Grammar [8]."
+        }
+      ]
+    },
+    "technical:ad022a039dd3de04": {
+      "key": "technical:ad022a039dd3de04",
+      "status": "SUPPORTED",
+      "rationale": "The evidence outlines the three criteria considered to motivate self-attention over other layer types.",
+      "sources": [
+        {
+          "evidence_id": "doc_62a1a77733fc8fcd__ev_0080",
+          "quote": "Motivating our use of self-attention we consider three desiderata."
         }
       ]
     },
@@ -3720,6 +4412,17 @@
         }
       ]
     },
+    "technical:b949122b820aab59": {
+      "key": "technical:b949122b820aab59",
+      "status": "SUPPORTED",
+      "rationale": "The evidence confirms the BLEU scores, training durations, GPU setups, and relative performance for both the base and big models.",
+      "sources": [
+        {
+          "evidence_id": "doc_62a1a77733fc8fcd__ev_0111",
+          "quote": "establishing a new state-of-the-art BLEU score of 28.4. The configuration of this model is listed in the bottom line of Table 3. Training took 3.5 days on 8 P100 GPUs."
+        }
+      ]
+    },
     "technical:b9be6e56cad09205": {
       "key": "technical:b9be6e56cad09205",
       "status": "SUPPORTED",
@@ -3728,6 +4431,36 @@
         {
           "evidence_id": "doc_62a1a77733fc8fcd__ev_0016",
           "quote": "On the WMT 2014 English-to-French translation task, our model establishes a new single-model state-of-the-art BLEU score of 41.8 after training for 3.5 days on eight GPUs"
+        }
+      ]
+    },
+    "technical:ba6782c8633a227e": {
+      "key": "technical:ba6782c8633a227e",
+      "status": "SUPPORTED",
+      "rationale": "The evidence supports all parts of the claim regarding the evaluation datasets, translation tasks, ablation set, and constituency parsing benchmark.",
+      "sources": [
+        {
+          "evidence_id": "doc_62a1a77733fc8fcd__ev_0097",
+          "quote": "models on the English-to-German and English-to-French newstest2014 tests at a fraction of the training cost."
+        },
+        {
+          "evidence_id": "doc_62a1a77733fc8fcd__ev_0118",
+          "quote": "All metrics are on the English-to-German translation development set, newstest2013."
+        },
+        {
+          "evidence_id": "doc_62a1a77733fc8fcd__ev_0135",
+          "quote": "The Transformer generalizes well to English constituency parsing (Results are on Section 23 of WSJ)"
+        }
+      ]
+    },
+    "technical:bdc0e64be3acfda1": {
+      "key": "technical:bdc0e64be3acfda1",
+      "status": "SUPPORTED",
+      "rationale": "The paper outlines several trade-offs such as sequence complexity and sequential decoding, leaving them to future work.",
+      "sources": [
+        {
+          "evidence_id": "doc_62a1a77733fc8fcd__ev_0085",
+          "quote": "We plan to investigate this approach further in future work."
         }
       ]
     },
@@ -3757,6 +4490,17 @@
         }
       ]
     },
+    "technical:c8172b8b7dda0077": {
+      "key": "technical:c8172b8b7dda0077",
+      "status": "SUPPORTED",
+      "rationale": "Table 4 shows the 4-layer Transformer scored 92.7 F1 on WSJ Section 23, trailing Luong et al. (93.0) and Dyer et al. (93.3).",
+      "sources": [
+        {
+          "evidence_id": "doc_62a1a77733fc8fcd__ev_0138",
+          "quote": "yielding better results than all previously reported models with the exception of the Recurrent Neural Network Grammar [8]."
+        }
+      ]
+    },
     "technical:c9d33d895a7edc45": {
       "key": "technical:c9d33d895a7edc45",
       "status": "SUPPORTED",
@@ -3776,6 +4520,32 @@
         {
           "evidence_id": "doc_62a1a77733fc8fcd__ev_0080",
           "quote": "Motivating our use of self-attention we consider three desiderata."
+        }
+      ]
+    },
+    "technical:cd426e7f6546f263": {
+      "key": "technical:cd426e7f6546f263",
+      "status": "SUPPORTED",
+      "rationale": "The evidence supports that decoding remains auto-regressive and sequential, and reducing sequentiality during generation is a stated goal.",
+      "sources": [
+        {
+          "evidence_id": "doc_62a1a77733fc8fcd__ev_0142",
+          "quote": "Making generation less sequential is another research goals of ours."
+        }
+      ]
+    },
+    "technical:cee4f7226e0a845e": {
+      "key": "technical:cee4f7226e0a845e",
+      "status": "SUPPORTED",
+      "rationale": "The evidence explicitly confirms the 41.8 BLEU score in Table 2/Abstract, 41.0 BLEU in Section 6.1, FLOP count, training cost fraction, and base model score of 38.1 BLEU.",
+      "sources": [
+        {
+          "evidence_id": "doc_62a1a77733fc8fcd__ev_0112",
+          "quote": "On the WMT 2014 English-to-French translation task, our big model achieves a BLEU score of 41.0, outperforming all of the previously published single models, at less than 1/4 the training cost of the previous state-of-the-art model."
+        },
+        {
+          "evidence_id": "doc_62a1a77733fc8fcd__ev_0522",
+          "quote": "Transformer (big)\t28.4\t41.8\t2.3 · 1019\t2.3 · 1019"
         }
       ]
     },
@@ -3860,6 +4630,17 @@
         }
       ]
     },
+    "technical:e9424cadf8b81fac": {
+      "key": "technical:e9424cadf8b81fac",
+      "status": "SUPPORTED",
+      "rationale": "All details regarding computational complexity, conditional speed advantage over RNNs, neighborhood size r, path length impact O(n/r), and non-text modalities are directly backed.",
+      "sources": [
+        {
+          "evidence_id": "doc_62a1a77733fc8fcd__ev_0085",
+          "quote": "This would increase the maximum path length to O(n/r). We plan to investigate this approach further in future work."
+        }
+      ]
+    },
     "technical:eca82bc0daabb7af": {
       "key": "technical:eca82bc0daabb7af",
       "status": "SUPPORTED",
@@ -3879,6 +4660,21 @@
         {
           "evidence_id": "doc_62a1a77733fc8fcd__ev_0044",
           "quote": "dot-product attention is much faster and more space-efficient in practice, since it can be implemented using highly optimized matrix multiplication code."
+        }
+      ]
+    },
+    "technical:f09cff57c44b59d8": {
+      "key": "technical:f09cff57c44b59d8",
+      "status": "SUPPORTED",
+      "rationale": "The evidence corroborates all listed ablation findings in Table 3 and section discussions regarding single-head attention, key size, dropout, and encodings.",
+      "sources": [
+        {
+          "evidence_id": "doc_62a1a77733fc8fcd__ev_0129",
+          "quote": "While single-head attention is 0.9 BLEU worse than the best setting"
+        },
+        {
+          "evidence_id": "doc_62a1a77733fc8fcd__ev_0078",
+          "quote": "We chose the sinusoidal version because it may allow the model to extrapolate to sequence lengths longer than the ones encountered during training."
         }
       ]
     },

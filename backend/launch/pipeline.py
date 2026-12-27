@@ -29,6 +29,8 @@ PAPERS = {"attention": "1706.03762", "lora": "2106.09685", "qlora": "2305.14314"
 MAX_REWRITES = 2
 MAX_HAND_FIXES = 2
 BUSY_WAITS = (10, 30, 60, 120, 120)
+# For leaving it running: each refusal may use up free quota, so try rarely for about three hours.
+PATIENT_WAITS = (60, 600, 1200, 1800, 3600, 3600)
 logger = logging.getLogger("paperlens.launch")
 T = TypeVar("T", bound=BaseModel)
 
@@ -92,10 +94,25 @@ def _daily_quota_used(error: AIProviderError) -> bool:
     return error.code == "RATE_LIMIT" and isinstance(cause, httpx.HTTPStatusError) and "PerDay" in cause.response.text
 
 
+def _refusal(response: httpx.Response, key: str | None) -> str:
+    """The service's own reason, such as an invalid key, with anything that looks like a key removed."""
+
+    try:
+        body = response.json()
+        reason = str((body[0] if isinstance(body, list) else body)["error"]["message"])
+    except (ValueError, KeyError, IndexError, TypeError):
+        reason = ""
+    if key:
+        reason = reason.replace(key, "[key]")
+    reason = " ".join(re.sub(r"AIza[\w-]+", "[key]", reason).split())[:300]
+    return f"refused the request ({response.status_code})" + (f": {reason}" if reason else ".")
+
+
 class LaunchProvider(OpenAICompatibleProvider):
     """The app's adapter only shows the schema after a failure; here every request is paid for, so show it first."""
 
     wait = staticmethod(asyncio.sleep)
+    busy_waits: tuple[int, ...] = BUSY_WAITS
     _gave_up: AIProviderError | None = None
 
     def _stop(self, message: str, code: str) -> AIProviderError:
@@ -108,17 +125,20 @@ class LaunchProvider(OpenAICompatibleProvider):
 
         if self._gave_up is not None:
             raise self._gave_up
-        for seconds in (*BUSY_WAITS, None):
+        for seconds in (*self.busy_waits, None):
             try:
                 return await super().generate(prompt, system_prompt)
             except AIProviderError as exc:
                 if not exc.retryable:
+                    if isinstance(exc.__cause__, httpx.HTTPStatusError):
+                        raise self._stop(f"{self.model} {_refusal(exc.__cause__.response, self.api_key)}", exc.code) from exc
                     raise
                 if _daily_quota_used(exc):
                     raise self._stop(f"{self.model} has used up today's quota.", exc.code) from exc
                 if seconds is None:
                     raise self._stop(f"{self.model} is busy or over its limit ({exc.code}).", exc.code) from exc
-                logger.warning("%s is busy (%s). Trying again in %d seconds.", self.model, exc.code, seconds)
+                again = f"{seconds} seconds" if seconds <= 120 else f"{seconds // 60} minutes"
+                logger.warning("%s is busy (%s). Trying again in %s.", self.model, exc.code, again)
                 await self.wait(seconds)
         raise AssertionError("unreachable")
 
@@ -137,7 +157,10 @@ def launch_provider(role: Literal["writer", "checker"], env: Mapping[str, str]) 
     key, base_url, model = setting("LAUNCH_API_KEY"), setting("LAUNCH_BASE_URL"), setting(f"LAUNCH_{role.upper()}_MODEL")
     if not base_url.startswith("https://"):
         raise SystemExit("LAUNCH_BASE_URL must start with https:// so the key is never sent in the clear.")
-    return LaunchProvider(api_key=key, model=model, base_url=base_url, timeout=300)
+    provider = LaunchProvider(api_key=key, model=model, base_url=base_url, timeout=300)
+    if env.get("LAUNCH_PATIENT"):
+        provider.busy_waits = PATIENT_WAITS
+    return provider
 
 
 def ensure_two_models(env: Mapping[str, str]) -> None:

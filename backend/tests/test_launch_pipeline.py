@@ -222,6 +222,13 @@ class BusyProviderTests(unittest.IsolatedAsyncioTestCase):
         await self.provider([503, 503, 429, 200]).generate_structured("PROMPT", _Verdicts)
         self.assertEqual(self.waits, [10, 30, 60])
 
+    async def test_patient_mode_waits_longer_between_fewer_tries(self) -> None:
+        provider = launch_provider("checker", {**ENV, "LAUNCH_PATIENT": "1"})
+        impatient = self.provider([503, 503, 503, 200])
+        provider.transport, provider.wait = impatient.transport, impatient.wait
+        await provider.generate_structured("PROMPT", _Verdicts)
+        self.assertEqual(self.waits, [60, 600, 1200])
+
     async def test_giving_up_says_the_model_is_busy(self) -> None:
         with self.assertRaisesRegex(AIProviderError, "checker-model is busy or over its limit") as caught:
             await self.provider([503]).generate_structured("PROMPT", _Verdicts)
@@ -252,6 +259,25 @@ class BusyProviderTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(AIProviderError):
             await self.provider([401]).generate_structured("PROMPT", _Verdicts)
         self.assertEqual((self.requests, self.waits), (1, []))
+
+    async def test_a_refusal_gives_the_services_reason_without_the_key(self) -> None:
+        provider = self.provider([200])
+        reason = f"API key not valid. Consumer 'api_key:{provider.api_key}' and AIza-not-a-real-key."
+
+        def refuse(request: httpx.Request) -> httpx.Response:
+            self.requests += 1
+            return httpx.Response(400, json=[{"error": {"message": reason}}])
+
+        provider.transport = httpx.MockTransport(refuse)
+        with self.assertRaisesRegex(AIProviderError, r"checker-model refused the request \(400\): API key not valid") as caught:
+            await provider.generate_structured("PROMPT", _Verdicts)
+        self.assertNotIn(f"api_key:{provider.api_key}", str(caught.exception))
+        self.assertNotIn("AIza", str(caught.exception))
+        self.assertEqual(self.requests, 1)
+
+    async def test_a_refusal_without_a_readable_reason_still_names_the_status(self) -> None:
+        with self.assertRaisesRegex(AIProviderError, r"refused the request \(403\)"):
+            await self.provider([403]).generate_structured("PROMPT", _Verdicts)
 
 
 class CommandTests(unittest.TestCase):
