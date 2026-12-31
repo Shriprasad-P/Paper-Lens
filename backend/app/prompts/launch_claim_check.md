@@ -14,7 +14,8 @@ RULES
 - CONTRADICTORY: the evidence conflicts with it.
 - Judge only the claim. If a passage is given, use it only to understand words such as "it" or "that".
 - sources lists what directly backs a SUPPORTED claim, best first, at most three. Each has an evidence_id from the evidence and a quote.
-- quote is copied word for word from that evidence text: one unbroken stretch of about 5 to 30 words that shows the claim is true. Do not shorten it with an ellipsis, join separate parts or fix its spelling.
+- For PARTIALLY_SUPPORTED or CONTRADICTORY, sources holds the passage that shows the difference. For UNSUPPORTED it is empty.
+- quote is copied word for word from that evidence text: one unbroken stretch of about 5 to 30 words that shows your verdict is right. Do not shorten it with an ellipsis, join separate parts or fix its spelling.
 - rationale is one short sentence naming the part that is not backed, or the passage that backs it.
 
 OUTPUT REQUIREMENTS

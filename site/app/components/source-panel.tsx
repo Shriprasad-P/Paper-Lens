@@ -2,11 +2,11 @@
 
 import { useEffect, useRef } from "react";
 
-import type { Source } from "../../lib/types";
+import type { Source } from "../explain-models";
 
-type Props = { claim: string; sources: Source[]; arxivUrl: string; onClose: () => void };
+type Props = { claim: string; doubt?: string; sources: Source[]; arxivUrl: string | null; onClose: () => void };
 
-export function SourcePanel({ claim, sources, arxivUrl, onClose }: Props) {
+export function SourcePanel({ claim, doubt, sources, arxivUrl, onClose }: Props) {
   const close = useRef<HTMLButtonElement>(null);
 
   // Opening another claim while the panel is open moves the reader back to its top.
@@ -27,13 +27,15 @@ export function SourcePanel({ claim, sources, arxivUrl, onClose }: Props) {
         <button type="button" ref={close} className="secondary-button" aria-label="Close source" onClick={onClose}>Close</button>
       </div>
       <p className="site-source-claim">{claim}</p>
+      {doubt ? <p className="site-source-doubt"><strong>The check said:</strong> {doubt}</p> : null}
+      {doubt && !sources.length ? <p>No passage in the paper backs this sentence.</p> : null}
       {sources.map((source, index) => (
         <figure key={index}>
           <blockquote>{source.excerpt}</blockquote>
           <figcaption>{source.page === null ? "Page unknown" : `Page ${source.page}`}</figcaption>
         </figure>
       ))}
-      <p><a href={arxivUrl}>Open the paper on arXiv</a></p>
+      {arxivUrl ? <p><a href={arxivUrl}>Open the paper on arXiv</a></p> : null}
     </aside>
   );
 }

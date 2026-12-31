@@ -37,9 +37,9 @@ export default async function PaperPage({ params }: Props) {
         <div className="site-paper-head">
           <h1>{paper.title}</h1>
           <p>{paper.authors.join(", ")}</p>
-          <p><a href={paper.arxivUrl}>Read the original paper on arXiv</a></p>
+          <p><a href={paper.arxivUrl ?? undefined}>Read the original paper on arXiv</a></p>
         </div>
-        <PaperView paper={paper} />
+        <PaperView paper={paper} reviewed />
       </main>
       <footer className="site-footer">
         <p>

@@ -1,4 +1,5 @@
 import unittest
+from types import SimpleNamespace
 
 from backend.app.ai.provider import AIProvider, AIProviderError
 from backend.app.models.document import Evidence, EvidenceType
@@ -10,7 +11,7 @@ from backend.app.models.walkthrough import (
     WalkthroughChapter,
     WalkthroughStep,
 )
-from backend.launch.claims import chapter_claims, check_claims, split_sentences
+from backend.app.explain.claims import Claim, _settle, _Verdict, chapter_claims, check_claims, split_sentences
 
 ANALOGY = "Like a librarian with a torch."
 GENERAL_DEFINITION = "A program that learns from examples."
@@ -113,6 +114,15 @@ class ClaimTests(unittest.TestCase):
 
 
 class CheckTests(unittest.IsolatedAsyncioTestCase):
+    async def test_a_contradiction_shows_the_passage_but_only_with_a_real_quote(self) -> None:
+        claim = Claim(key="k", field="own", text="It uses nine layers.", context="It uses nine layers.")
+        evidence = {"e1": SimpleNamespace(source_text="The encoder is a stack of six identical layers.")}
+        for status, quote, kept in (("CONTRADICTORY", "a stack of six identical layers", 1), ("CONTRADICTORY", "a stack of nine layers", 0), ("UNSUPPORTED", "a stack of six identical layers", 0)):
+            with self.subTest(status=status, quote=quote):
+                verdict = _Verdict.model_validate({"key": "k", "status": status, "rationale": "Six, not nine.", "sources": [{"evidence_id": "e1", "quote": quote}, {"evidence_id": "made_up", "quote": quote}]})
+                check = _settle(claim, [verdict], evidence)
+                self.assertEqual((check.status.value, len(check.sources)), (status, kept))
+
     async def test_supported_claim_keeps_its_sources(self) -> None:
         claims = chapter_claims(full_chapter())[:1]
         checks = await check_claims(ReplyProvider([verdict("c1", ids=("e2",))]), claims, evidence())

@@ -40,6 +40,10 @@ class AIProvider(ABC):
 class OpenAICompatibleProvider(AIProvider):
     """Adapter for OpenAI-compatible chat-completions APIs."""
 
+    temperature: float | None = 0
+    # The local evaluation runs keep replies to 512 tokens. Whole chapters need more.
+    short_local_replies = True
+
     def __init__(
         self,
         *,
@@ -67,13 +71,14 @@ class OpenAICompatibleProvider(AIProvider):
         payload = {
             "model": self.model,
             "messages": messages,
-            "temperature": 0,
             "response_format": {"type": "json_object"},
         }
+        if self.temperature is not None:
+            payload["temperature"] = self.temperature
         # Qwen3 exposes an optional reasoning channel.  Disable it for the
         # structured PaperLens contract so local evaluation is deterministic
         # and bounded; the returned content remains ordinary JSON.
-        if self.base_url.startswith(("http://127.0.0.1", "http://localhost")):
+        if self.short_local_replies and self.base_url.startswith(("http://127.0.0.1", "http://localhost")):
             payload["think"] = False
             payload["top_p"] = 1
             payload["max_tokens"] = 512

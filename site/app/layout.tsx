@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import "katex/dist/katex.min.css";
 import "@xyflow/react/dist/style.css";
 import "./globals.css";
+import "./paper-view.css";
 import "./site.css";
 import { REPO_URL } from "../lib/links";
 

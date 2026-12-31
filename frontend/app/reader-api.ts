@@ -98,6 +98,11 @@ export async function loadCurrentUser(): Promise<AuthUser> {
   return payload.user;
 }
 
+/** PaperLens running on its reader's own computer, where nobody signs in. */
+export function isLocalUser(user: AuthUser): boolean {
+  return user.email.endsWith("@paperlens.invalid");
+}
+
 export async function registerUser(email: string, password: string): Promise<AuthUser> {
   const payload = await requestJson<{ user: AuthUser }>("/api/auth/register", {
     method: "POST",

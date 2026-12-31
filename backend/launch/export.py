@@ -3,17 +3,20 @@
 from __future__ import annotations
 
 import json
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
 from ..app.db.database import SQLDatabase
 from ..app.models.verification import VerificationStatus
-from ..app.models.walkthrough import ChapterKind, GlossaryOrigin, WalkthroughChapter
-from .claims import Claim, ClaimCheck, ClaimField, chapter_claims, field_claims, split_sentences
-from .quotes import locate
-from .pipeline import PAPERS, _save, ensure_same_document, load_checks, load_draft, load_evidence
-from .review import chapter_hash, load_approvals, load_widgets
-from .sources import Sources, evidence_ids_in
+from ..app.models.walkthrough import ChapterKind
+from ..app.explain.claims import chapter_claims
+from ..app.explain.quotes import locate
+from ..app.explain.payload import chapter_payload
+from ..app.explain.writing import save_text
+from .pipeline import PAPERS, ensure_same_document, load_checks, load_draft, load_evidence
+from .review import Approval, chapter_hash, load_approvals, load_widgets
+from ..app.explain.sources import Sources, evidence_ids_in
 
 
 class ExportBlocked(Exception):
@@ -60,62 +63,25 @@ def _blockers(chapters, checks, approvals, widgets, evidence) -> list[str]:
     return reasons
 
 
-def _chapter_json(chapter: WalkthroughChapter, widgets: list, checks: dict[str, ClaimCheck], sources: Sources) -> dict[str, Any]:
-    fields = field_claims(chapter)
-
-    def ids(claim: Claim) -> list[str]:
-        return sources.for_check(checks[claim.key])
-
-    def shown(field: ClaimField) -> list[dict[str, Any]]:
-        return [{"text": claim.text, "sourceIds": ids(claim)} for claim in fields[field]]
-
-    def passage(field: ClaimField, text: str) -> list[dict[str, Any]]:
-        sentences = shown(field)
-        paragraphs = [split_sentences(part) for part in text.split("\n\n") if part.strip()]
-        # Mark breaks only if the paragraphs divide into exactly the sentences that were checked.
-        if [item for part in paragraphs for item in part] == [item["text"] for item in sentences]:
-            start = 0
-            for part in paragraphs[:-1]:
-                start += len(part)
-                sentences[start]["startsParagraph"] = True
-        return sentences
-
-    diagram = chapter.diagram.model_dump(mode="json") if chapter.diagram is not None else None
-    paper_terms = iter(fields["glossary"])
-    return {
-        "id": chapter.id,
-        "kind": chapter.kind.value,
-        "title": chapter.title,
-        "simple": passage("simple", chapter.simple_text),
-        "technical": passage("technical", chapter.technical_text),
-        "takeaway": shown("takeaway")[0],
-        "keyPoints": shown("key_point"),
-        "analogy": chapter.analogy,
-        "diagram": sources.in_json(diagram, chapter.title),
-        "steps": [
-            {**step.model_dump(mode="json"), "evidence_ids": ids(claim)} for step, claim in zip(chapter.steps, fields["step"], strict=True)
-        ],
-        "glossary": [
-            {**term.model_dump(mode="json"), "evidence_ids": ids(next(paper_terms)) if term.origin == GlossaryOrigin.PAPER else []}
-            for term in chapter.glossary
-        ],
-        "widgets": [sources.in_json(widget.model_dump(mode="json"), chapter.title) for widget in widgets],
-    }
-
-
-def export_paper(slug: str, database: SQLDatabase, root: Path, out: Path) -> Path:
+def _payload(slug: str, database: SQLDatabase, root: Path, *, approved: bool) -> dict[str, Any]:
     paper, document_id, evidence = load_evidence(slug, database)
     draft = load_draft(slug, root)
     ensure_same_document(draft, document_id)
     checks, approvals, widgets = load_checks(draft, root), load_approvals(slug, root), load_widgets(slug, root)
     by_id = {item.id: item for item in evidence}
+    if not approved:
+        # Everything but the human approvals still has to hold, and the page then names no reviewer.
+        approvals = {
+            chapter.id: Approval(hash=chapter_hash(chapter, widgets.get(chapter.id, []), checks), by="", at=datetime.now(timezone.utc))
+            for chapter in draft.chapters
+        }
     reasons = _blockers(draft.chapters, checks, approvals, widgets, by_id)
     if reasons:
         raise ExportBlocked(reasons)
     sources = Sources(by_id)
-    chapters = [_chapter_json(chapter, widgets.get(chapter.id, []), checks, sources) for chapter in draft.chapters]
+    chapters = [chapter_payload(chapter, widgets.get(chapter.id, []), checks, sources) for chapter in draft.chapters]
     used = [approvals[chapter.id] for chapter in draft.chapters]
-    payload = {
+    return {
         "slug": slug,
         "arxivId": PAPERS[slug],
         "arxivUrl": f"https://arxiv.org/abs/{PAPERS[slug]}",
@@ -124,9 +90,23 @@ def export_paper(slug: str, database: SQLDatabase, root: Path, out: Path) -> Pat
         "writerModel": draft.writer_model,
         "checkerModel": draft.checker_model,
         "reviewedBy": ", ".join(dict.fromkeys(approval.by for approval in used)),
-        "reviewedAt": max(approval.at for approval in used).date().isoformat(),
+        "reviewedAt": max(approval.at for approval in used).date().isoformat() if approved else "",
         "chapters": chapters,
         "sources": sources.items,
     }
-    _save(out, json.dumps(payload, indent=2, ensure_ascii=False))
+
+
+def export_paper(slug: str, database: SQLDatabase, root: Path, out: Path) -> Path:
+    save_text(out, json.dumps(_payload(slug, database, root, approved=True), indent=2, ensure_ascii=False))
+    return out
+
+
+def export_example(slug: str, database: SQLDatabase, root: Path, out: Path) -> Path:
+    """The page the app shows on first use. It names a reviewer only once every chapter is approved."""
+
+    try:
+        payload = _payload(slug, database, root, approved=True)
+    except ExportBlocked:
+        payload = _payload(slug, database, root, approved=False)
+    save_text(out, json.dumps(payload, ensure_ascii=False))
     return out

@@ -10,13 +10,14 @@ from pathlib import Path
 from pydantic import BaseModel
 
 from ..app.ai.provider import AIProviderError
-from .export import ExportBlocked, export_paper
+from .export import ExportBlocked, export_example, export_paper
 from .pipeline import PAPERS, build_draft, check_draft, ensure_two_models, failing_claims, launch_provider, load_checks, load_draft
 from .review import approve, write_review
 from .snapshot import open_snapshot
 
 ROOT = Path("launch/papers")
 SITE_CONTENT = Path("site/content")
+EXAMPLE = Path("backend/app/explain/examples/attention.json")
 
 
 class _Ping(BaseModel):
@@ -50,6 +51,7 @@ def _parser() -> argparse.ArgumentParser:
         ("draft", "write and check a paper; resumes if interrupted"),
         ("check", "re-check edited sentences"),
         ("review", "build the review sheet"),
+        ("example", "write the page the app shows on first use"),
         ("export", "write the site data, if everything is supported and approved"),
     ):
         commands.add_parser(name, help=text).add_argument("slug", choices=PAPERS)
@@ -80,8 +82,12 @@ def main(argv: list[str] | None = None) -> None:
         elif args.command == "approve":
             approve(args.slug, args.chapter_id, args.by, ROOT)
             print(f"{args.chapter_id} approved by {args.by}.")
+        elif args.command == "example":
+            print(export_example(args.slug, open_snapshot(args.database_url), ROOT, EXAMPLE))
         elif args.command == "export":
             print(export_paper(args.slug, open_snapshot(args.database_url), ROOT, SITE_CONTENT / f"{args.slug}.json"))
+            if args.slug == "attention":
+                print(export_example(args.slug, open_snapshot(args.database_url), ROOT, EXAMPLE))  # The app then names the reviewer too.
     except ExportBlocked as exc:
         raise SystemExit("Not ready to publish:\n- " + "\n- ".join(exc.reasons)) from exc
     except AIProviderError as exc:

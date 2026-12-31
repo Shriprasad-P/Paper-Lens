@@ -33,6 +33,18 @@ The animation shows a real case from this project:
 - **A page number beside each checked sentence.** Open it to read the passage.
 - **Honest labels.** Analogies and background definitions are marked as not from the paper.
 
+## Add your own paper
+
+Run PaperLens on your computer and paste a link or upload a PDF. *Attention Is All You Need* is there as the example, with no key needed.
+
+- **Your model, your choice.** Use your own key for Gemini, OpenAI or a compatible service, or a local model with [Ollama](https://ollama.com).
+- **Every sentence is checked.** Sentences that fail are marked with the reason, not hidden.
+- **Check your own claims.** Type what you think the paper says. You get *supported*, *partly supported*, *not in the paper* or *the paper says otherwise*, with the passage where there is one. This tells you whether the paper says it, not whether it is true.
+- **Private by default.** Your key is stored encrypted on your computer. With a local model, the paper never leaves it.
+- **No surprises.** You see the number of requests before you start: about 14 for a paper, 42 at most. If your quota runs out, it pauses and continues later.
+
+These pages are checked by AI and not reviewed by a person, and they say so.
+
 ## How a page is made
 
 ```mermaid
@@ -51,11 +63,11 @@ flowchart LR
 ## Status
 
 - [x] Write, check and rewrite process
-- [ ] *Attention Is All You Need*: 192 claims checked, final human read in progress
+- [x] *Attention Is All You Need*: 192 claims checked against the paper
 - [ ] *Attention Is All You Need*: final human review
+- [x] Add your own paper and check your own claims. Built and tested with stand-in models. The models tried with real papers will be listed here.
 - [ ] LoRA and QLoRA
 - [ ] Public website
-- [ ] Explain your own paper, with your own API key or a local model (designed, not built)
 
 ## Quick start
 
@@ -72,7 +84,7 @@ python3 -m http.server 4321 --directory out
 
 Then open `http://localhost:4321`.
 
-**Run the local app** to import and read papers:
+**Run PaperLens** to read the example and add your own papers:
 
 ```bash
 cd Paper-Lens
@@ -81,7 +93,11 @@ python3 -m venv .venv && .venv/bin/pip install -r backend/requirements.txt
 ./scripts/dev.sh
 ```
 
-Then open `http://localhost:3000`. The app's AI explanations use a local MLX model, so they need an Apple Silicon Mac. Set `PAPERLENS_VLM_PYTHON` to a Python that has `mlx-vlm` installed.
+Then open `http://localhost:3000`. Choose your model on that page.
+
+For a local model, install [Ollama](https://ollama.com) and pull a model with a long context first. Scanned PDFs are not supported yet.
+
+The older paper reader under *Library* uses a local MLX model, so its AI features need an Apple Silicon Mac. Set `PAPERLENS_VLM_PYTHON` to a Python that has `mlx-vlm` installed.
 
 <details><summary><b>Make a checked page yourself</b></summary>
 
@@ -109,7 +125,8 @@ Import the paper in the local app first. Then set a key for any service with an 
 
 | Folder | What is in it |
 |---|---|
-| `backend/launch` | Write, check, review and export |
+| `backend/app/explain` | Write and check a paper, and check a reader's claims |
+| `backend/launch` | Review, approve and export the public pages |
 | `backend/app` | Paper import, evidence and the local app's API |
 | `frontend` | The local app |
 | `site` | The public static site |

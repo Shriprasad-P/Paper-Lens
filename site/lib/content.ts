@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import type { LaunchPaper } from "./types";
+import type { LaunchPaper } from "../app/explain-models";
 
 const ORDER = ["attention", "lora", "qlora"];
 

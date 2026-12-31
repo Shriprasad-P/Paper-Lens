@@ -11,15 +11,16 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from ..app.ai.provider import AIProvider
-from ..app.models.document import Evidence
-from ..app.models.verification import VerificationStatus
-from ..app.models.walkthrough import GlossaryOrigin, WalkthroughChapter
+from ..ai.provider import AIProvider
+from ..models.document import Evidence
+from ..models.verification import VerificationStatus
+from ..models.walkthrough import GlossaryOrigin, WalkthroughChapter
 from .quotes import locate
 
-ClaimField = Literal["simple", "technical", "takeaway", "key_point", "step", "glossary"]
+ClaimField = Literal["simple", "technical", "takeaway", "key_point", "step", "glossary", "own"]
 
-_PROMPT = Path(__file__).parents[1] / "app" / "prompts" / "launch_claim_check.md"
+_QUOTED = {VerificationStatus.PARTIALLY_SUPPORTED, VerificationStatus.CONTRADICTORY}
+_PROMPT = Path(__file__).parents[1] / "prompts" / "launch_claim_check.md"
 _BOUNDARY = re.compile(r"(?<=[.!?])\s+(?=[\"'“‘(\[]?[A-Z0-9])")
 _ABBREVIATION = re.compile(
     r"(?:\b(?i:et al|e\.g|i\.e|etc|cf|vs|approx|resp|w\.r\.t|figs?|eqs?|eqns?|refs?|algs?|secs?|tabs?|dr|prof)|\bNo|\b[A-Z])\.$"
@@ -99,6 +100,17 @@ def field_claims(chapter: WalkthroughChapter) -> dict[ClaimField, list[Claim]]:
     }
 
 
+def own_claims(text: str) -> list[Claim]:
+    """What a reader typed, one claim per line or sentence."""
+
+    sentences = [sentence for line in text.splitlines() if line.strip() for sentence in split_sentences(line)]
+    context = "\n".join(sentences)
+    return [
+        Claim(key=f"own:{hashlib.sha256(chr(0).join((context, item)).encode('utf-8')).hexdigest()[:16]}", field="own", text=item, context=context if len(sentences) > 1 else item)
+        for item in dict.fromkeys(sentences)
+    ]
+
+
 def chapter_claims(chapter: WalkthroughChapter) -> list[Claim]:
     return list({claim.key: claim for claims in field_claims(chapter).values() for claim in claims}.values())
 
@@ -113,7 +125,12 @@ def _settle(claim: Claim, verdicts: list[_Verdict], evidence: dict[str, Evidence
         return unverified("The checker returned more than one verdict for this claim.")
     verdict = verdicts[0]
     if verdict.status != VerificationStatus.SUPPORTED:
-        return ClaimCheck(key=claim.key, status=verdict.status, rationale=verdict.rationale)
+        # Show the reader the passage that disagrees, but only words that really are in the paper.
+        shown = {} if verdict.status not in _QUOTED else {
+            source.evidence_id: source for source in verdict.sources
+            if source.evidence_id in evidence and locate(evidence[source.evidence_id].source_text, source.quote) is not None
+        }
+        return ClaimCheck(key=claim.key, status=verdict.status, rationale=verdict.rationale, sources=list(shown.values()))
     if not verdict.sources:
         return unverified("The checker named no source for this claim.")
     for source in verdict.sources:

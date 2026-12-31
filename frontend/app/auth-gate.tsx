@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { useRouter } from "next/navigation";
 
-import { loadCurrentUser, loginUser, logoutUser, registerUser, type AuthUser } from "./reader-api";
+import { isLocalUser, loadCurrentUser, loginUser, logoutUser, registerUser, type AuthUser } from "./reader-api";
 
 const stagingAuthRequired = true;
 
@@ -61,6 +61,9 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
   if (!user) {
     return <main className="page-shell auth-shell"><section className="auth-card" aria-labelledby="auth-title"><div className="eyebrow">PAPERLENS / STAGING</div><h1 id="auth-title">{mode === "register" ? "Create your PaperLens account" : "Sign in to PaperLens"}</h1><p className="hero-copy">Your papers, evidence, and research runs stay private to your account.</p><form onSubmit={submit}><label htmlFor="auth-email">Email<input id="auth-email" type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} required /></label><label htmlFor="auth-password">Password<input id="auth-password" type="password" autoComplete={mode === "register" ? "new-password" : "current-password"} minLength={8} value={password} onChange={(event) => setPassword(event.target.value)} required /></label><button type="submit" disabled={busy}>{busy ? "Working…" : mode === "register" ? "Create account" : "Sign in"}</button></form>{error ? <div className="status-card error-card" role="alert"><p>{error}</p></div> : null}<button className="auth-mode-button" type="button" onClick={() => { setMode(mode === "login" ? "register" : "login"); setError(null); }}>{mode === "register" ? "Already have an account? Sign in" : "Need an account? Create one"}</button></section></main>;
   }
+
+  // On the reader's own computer there is no account, so there is nothing to sign out of.
+  if (isLocalUser(user)) return <>{children}</>;
 
   return <><div className="auth-toolbar"><span>Signed in as {user.email}</span><button type="button" className="secondary-button" onClick={() => void signOut()} disabled={busy}>Log out</button></div>{error ? <div className="auth-toolbar-error" role="alert">{error}</div> : null}{children}</>;
 }

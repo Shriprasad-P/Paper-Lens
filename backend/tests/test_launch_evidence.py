@@ -4,7 +4,7 @@ from backend.app.ai.provider import AIProvider
 from backend.app.models.document import Evidence, EvidenceType
 from backend.app.models.walkthrough import ChapterDraft, ChapterKind
 from backend.app.walkthrough.writer import ChapterWriter
-from backend.launch.evidence import launch_plans, select_evidence
+from backend.app.explain.evidence import launch_plans, select_evidence
 
 
 def ev(evidence_id: str, kind: EvidenceType, text: str) -> Evidence:

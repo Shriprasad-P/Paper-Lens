@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 import os
+from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -11,10 +12,12 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from .ai.provider import AIProvider, create_ai_provider
+from .api.explain import router as explain_router
 from .api.routes import router
 from .core.config import ConfigurationError, Settings
 from .core.hardening import CookieCSRFMiddleware, DesktopTokenMiddleware, Metrics, RateLimitMiddleware, RequestBodyLimitMiddleware, RequestContextMiddleware, SecurityHeadersMiddleware, error_body
 from .db.database import SQLDatabase
+from .explain.service import ExplainService
 from .interactive.service import InteractivePaperService
 from .walkthrough.service import WalkthroughService
 from .extraction.service import ResearchExtractionService
@@ -78,6 +81,7 @@ def create_app(
         app.state.interactive_paper_service,
         settings=resolved_settings,
     )
+    app.state.explain_service = ExplainService(app.state.database, Path(resolved_settings.paper_storage_path).expanduser().parent / "explain")
     app.state.verification_service = verification_service or PaperVerificationService(
         app.state.database,
         resolved_provider,
@@ -124,7 +128,7 @@ def create_app(
         CORSMiddleware,
         allow_origins=resolved_settings.allowed_origins,
         allow_credentials=True,
-        allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
+        allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
         allow_headers=["Accept", "Content-Type", "Authorization", "Idempotency-Key", "X-Request-ID", "X-PaperLens-Desktop-Token"],
     )
     if resolved_settings.desktop_token:
@@ -172,6 +176,7 @@ def create_app(
         return JSONResponse(status_code=500, content=error_body("INTERNAL_ERROR", "The request could not be completed.", request_id))
 
     app.include_router(router)
+    app.include_router(explain_router)
     return app
 
 

@@ -1,0 +1,28 @@
+/* Adding a paper, choosing a model and checking claims. Only the app has these. */
+.explain-card { max-width: 860px; margin: 0 0 var(--space-6); border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); padding: var(--space-5); }
+.site-home > .explain-card { margin-top: var(--space-6); }
+.explain-card h2 { margin: 0 0 var(--space-3); font: 600 var(--text-lg)/1.2 var(--font-serif); }
+.explain-card > p { max-width: 68ch; margin: 0 0 var(--space-4); }
+.explain-note, .explain-card small { color: var(--muted); font-size: var(--text-xs); line-height: 1.5; }
+.explain-form { display: grid; gap: var(--space-4); }
+.explain-form > label, .explain-field { display: grid; gap: var(--space-2); color: var(--ink-soft); font-size: var(--text-sm); font-weight: 600; }
+.explain-form small { font-weight: 400; }
+.explain-form code { font-size: 1em; }
+.explain-form input, .explain-form select, .explain-form textarea { width: 100%; min-height: 44px; border: 1px solid var(--control-edge); border-radius: var(--radius); background: var(--surface); padding: var(--space-3) var(--space-4); color: var(--ink); font: 400 var(--text-md)/1.4 var(--font-sans); }
+.explain-form textarea { resize: vertical; }
+.explain-form .explain-file { position: absolute; width: 1px; min-height: 0; height: 1px; padding: 0; opacity: 0; }
+.explain-form .upload-button { position: relative; min-height: 44px; }
+.explain-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+.explain-result { overflow-wrap: anywhere; border: 1px solid var(--amber-edge); border-radius: var(--radius); background: var(--amber-wash); padding: var(--space-3) var(--space-4); color: var(--amber-ink); }
+.explain-card > .explain-result, .explain-form + .explain-note { margin: var(--space-4) 0 0; }
+.explain-result[data-ok="true"] { border-color: var(--ok-edge); background: var(--ok-wash); color: var(--ok-ink); }
+.explain-card progress { width: 100%; height: 10px; accent-color: var(--lens); }
+.explain-counts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0 0 var(--space-4); padding: 0; list-style: none; }
+.explain-claims { display: grid; gap: var(--space-4); margin: var(--space-5) 0 0; padding: 0; list-style: none; }
+.explain-claims:empty { display: none; }
+.explain-claims li { display: grid; gap: var(--space-2); border-top: 1px solid var(--line); padding-top: var(--space-4); }
+.explain-claims p { margin: 0; }
+.explain-claims figure { margin: var(--space-3) 0 0; border-left: 3px solid var(--lens-edge); padding-left: var(--space-4); }
+.explain-claims blockquote { margin: 0; overflow-wrap: anywhere; font: 400 var(--text-md)/1.6 var(--font-serif); }
+.explain-claims figcaption { margin-top: var(--space-2); color: var(--muted); font-size: var(--text-xs); }
+.explain-claims summary { min-height: 32px; cursor: pointer; color: var(--lens-deep); font-weight: 600; }

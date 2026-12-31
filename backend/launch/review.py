@@ -12,10 +12,11 @@ from pydantic import BaseModel, ConfigDict, TypeAdapter, ValidationError
 from ..app.db.database import SQLDatabase
 from ..app.models.verification import VerificationStatus
 from ..app.models.walkthrough import ChapterWidget, GlossaryOrigin, WalkthroughChapter
-from .claims import ClaimCheck, chapter_claims
-from .excerpts import quoted_excerpt
-from .pipeline import _save, ensure_same_document, load_checks, load_draft, load_evidence
-from .sources import Sources, evidence_ids_in
+from ..app.explain.claims import ClaimCheck, chapter_claims
+from ..app.explain.excerpts import quoted_excerpt
+from ..app.explain.writing import save_text
+from .pipeline import ensure_same_document, load_checks, load_draft, load_evidence
+from ..app.explain.sources import Sources, evidence_ids_in
 
 _WIDGETS = TypeAdapter(dict[str, list[ChapterWidget]])
 
@@ -74,7 +75,7 @@ def approve(slug: str, chapter_id: str, reviewer: str, root: Path) -> None:
         raise SystemExit(f"{chapter_id} cannot be approved while these are not supported:\n- " + "\n- ".join(failing))
     approvals = load_approvals(slug, root)
     approvals[chapter_id] = Approval(hash=current, by=reviewer.strip(), at=datetime.now(timezone.utc))
-    _save(root / slug / "approvals.json", json.dumps({key: approvals[key].model_dump(mode="json") for key in sorted(approvals)}, indent=2))
+    save_text(root / slug / "approvals.json", json.dumps({key: approvals[key].model_dump(mode="json") for key in sorted(approvals)}, indent=2))
 
 
 def write_review(slug: str, database: SQLDatabase, root: Path) -> Path:
@@ -121,7 +122,7 @@ def write_review(slug: str, database: SQLDatabase, root: Path) -> Path:
             lines += [f"  - Readers will see p.{item['page'] or '?'}: {item['excerpt']}" for item in shown.items.values()]
         lines.append("")
     path = root / slug / "review.md"
-    _save(path, "\n".join(lines))
+    save_text(path, "\n".join(lines))
     hashes = {chapter.id: chapter_hash(chapter, widgets.get(chapter.id, []), checks) for chapter in draft.chapters}
-    _save(root / slug / "review.json", json.dumps(hashes, indent=2))
+    save_text(root / slug / "review.json", json.dumps(hashes, indent=2))
     return path

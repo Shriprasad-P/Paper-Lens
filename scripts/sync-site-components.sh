@@ -6,7 +6,8 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 files=(
-  app/globals.css app/glossary.ts app/diagram-columns.ts app/diagram-flow.ts app/interactive-models.ts app/walkthrough-models.ts
+  app/globals.css app/paper-view.css app/explain-models.ts app/components/paper-view.tsx app/components/source-panel.tsx
+  app/glossary.ts app/diagram-columns.ts app/diagram-flow.ts app/interactive-models.ts app/walkthrough-models.ts
   app/widgets/attention-math.ts app/widgets/latex-highlight.ts app/widgets/provenance.ts app/widgets/table-numbers.ts
   app/components/walkthrough/glossary-text.tsx app/components/walkthrough/step-diagram.tsx
   app/components/walkthrough/widgets/equation-walker.tsx app/components/walkthrough/widgets/results-explorer.tsx

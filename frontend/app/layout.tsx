@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import "./globals.css";
 import "katex/dist/katex.min.css";
 import "@xyflow/react/dist/style.css";
+import "./paper-view.css";
+import "./explain/explain.css";
 import { AuthGate } from "./auth-gate";
 
 export const metadata: Metadata = {

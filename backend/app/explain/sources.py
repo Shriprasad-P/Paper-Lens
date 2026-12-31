@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from ..app.models.document import Evidence
+from ..models.document import Evidence
 from .claims import ClaimCheck
 from .excerpts import best_excerpt, quoted_excerpt
 
@@ -35,7 +35,7 @@ class Sources:
             # The nearest text beside the ids says which passage of the source matters.
             near = " ".join(str(value[key]) for key in ("symbol", "meaning", "text", "caption", "explanation", "label") if value.get(key)) or context
             return {
-                key: [self._add(item_id, best_excerpt(self.evidence[item_id].source_text, near)) for item_id in item]
+                key: [self._add(item_id, best_excerpt(self.evidence[item_id].source_text, near)) for item_id in item if item_id in self.evidence]
                 if key == "evidence_ids" else self.in_json(item, near)
                 for key, item in value.items()
             }

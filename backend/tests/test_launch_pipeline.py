@@ -11,7 +11,7 @@ import httpx
 from backend.app.ai.provider import AIProviderError
 from backend.app.models.walkthrough import ChapterKind
 from backend.launch.__main__ import main
-from backend.launch.claims import _Verdicts, chapter_claims
+from backend.app.explain.claims import _Verdicts, chapter_claims
 from backend.launch.pipeline import build_draft, check_draft, ensure_two_models, failing_claims, launch_provider, load_checks, load_draft
 from backend.tests.launch_fakes import FakeChecker, FakeDatabase, FakeWriter
 

@@ -2,8 +2,8 @@
 
 import { useCallback, useRef, useState } from "react";
 
-import type { Claim, LaunchChapter, LaunchPaper, Source } from "../../lib/types";
-import type { ChapterWidget, GlossaryTerm } from "../walkthrough-models";
+import { STATUS_LABELS, type Claim, type LaunchChapter, type PaperPage, type Source } from "../explain-models";
+import type { ChapterWidget } from "../walkthrough-models";
 import { SourcePanel } from "./source-panel";
 import { GlossaryText, originLabel } from "./walkthrough/glossary-text";
 import { StepDiagram } from "./walkthrough/step-diagram";
@@ -13,15 +13,16 @@ import { EquationWalker } from "./walkthrough/widgets/equation-walker";
 import { ResultsExplorer } from "./walkthrough/widgets/results-explorer";
 import { WorkedExample } from "./walkthrough/widgets/worked-example";
 
-type OnSource = (ids: string[], claim: string) => void;
+type OnSource = (ids: string[], claim: string, doubt?: string) => void;
 
-export function PaperView({ paper }: { paper: LaunchPaper }) {
-  const [open, setOpen] = useState<{ claim: string; sources: Source[] } | null>(null);
+/** `reviewed` is for pages a person has approved. A page straight from the models must not claim that. */
+export function PaperView({ paper, reviewed = false }: { paper: PaperPage; reviewed?: boolean }) {
+  const [open, setOpen] = useState<{ claim: string; doubt?: string; sources: Source[] } | null>(null);
   const opener = useRef<HTMLElement | null>(null);
 
-  const show = useCallback<OnSource>((ids, claim) => {
+  const show = useCallback<OnSource>((ids, claim, doubt) => {
     opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    setOpen({ claim, sources: ids.map((id) => paper.sources[id]).filter(Boolean) });
+    setOpen({ claim, doubt, sources: ids.map((id) => paper.sources[id]).filter(Boolean) });
   }, [paper.sources]);
 
   const close = useCallback(() => {
@@ -37,9 +38,9 @@ export function PaperView({ paper }: { paper: LaunchPaper }) {
         ))}
       </nav>
       <div className="walkthrough-main">
-        {paper.chapters.map((chapter) => <Chapter key={chapter.id} chapter={chapter} onSource={show} pageOf={(id) => paper.sources[id]?.page ?? null} />)}
+        {paper.chapters.map((chapter) => <Chapter key={chapter.id} chapter={chapter} reviewed={reviewed} onSource={show} pageOf={(id) => paper.sources[id]?.page ?? null} />)}
       </div>
-      {open ? <SourcePanel claim={open.claim} sources={open.sources} arxivUrl={paper.arxivUrl} onClose={close} /> : null}
+      {open ? <SourcePanel claim={open.claim} doubt={open.doubt} sources={open.sources} arxivUrl={paper.arxivUrl} onClose={close} /> : null}
     </div>
   );
 }
@@ -56,6 +57,14 @@ function paragraphs(claims: Claim[]): Claim[][] {
 type PageOf = (id: string) => number | null;
 
 function SourceButton({ claim, onSource, pageOf }: { claim: Claim; onSource: OnSource; pageOf: PageOf }) {
+  if (claim.status) {
+    const label = STATUS_LABELS[claim.status];
+    return (
+      <button type="button" className="site-cite" data-status={claim.status} aria-label={`${label}. Show why: ${claim.text}`} onClick={() => onSource(claim.sourceIds, claim.text, `${label}. ${claim.rationale ?? ""}`)}>
+        {label}
+      </button>
+    );
+  }
   if (!claim.sourceIds.length) return null;
   const page = pageOf(claim.sourceIds[0]);
   const label = page === null ? "source" : `p. ${page}`;
@@ -66,18 +75,24 @@ function SourceButton({ claim, onSource, pageOf }: { claim: Claim; onSource: OnS
   );
 }
 
-function Sentence({ claim, terms, onSource, pageOf }: { claim: Claim; terms: GlossaryTerm[]; onSource: OnSource; pageOf: PageOf }) {
+function Sentence({ claim, terms, onSource, pageOf }: { claim: Claim; terms: LaunchChapter["glossary"]; onSource: OnSource; pageOf: PageOf }) {
   return (
     <>
-      <GlossaryText text={claim.text} terms={terms} />{" "}
+      <span className={claim.status ? "site-doubt" : undefined}><GlossaryText text={claim.text} terms={terms} /></span>{" "}
       <SourceButton claim={claim} onSource={onSource} pageOf={pageOf} />{" "}
     </>
   );
 }
 
-function Chapter({ chapter, onSource, pageOf }: { chapter: LaunchChapter; onSource: OnSource; pageOf: PageOf }) {
+/** Sentences, captions and definitions in a chapter that did not pass, whichever reading level is open. */
+function doubts(chapter: LaunchChapter): number {
+  return [...chapter.simple, ...chapter.technical, chapter.takeaway, ...chapter.keyPoints, ...chapter.steps, ...chapter.glossary].filter((item) => item.status).length;
+}
+
+function Chapter({ chapter, reviewed, onSource, pageOf }: { chapter: LaunchChapter; reviewed: boolean; onSource: OnSource; pageOf: PageOf }) {
   const [level, setLevel] = useState<"simple" | "technical">("simple");
   const heading = `${chapter.id}-title`;
+  const doubtful = doubts(chapter);
   return (
     <section id={chapter.id} aria-labelledby={heading} className="walkthrough-chapter">
       <header className="walkthrough-chapter-head">
@@ -90,7 +105,8 @@ function Chapter({ chapter, onSource, pageOf }: { chapter: LaunchChapter; onSour
       <div className="walkthrough-kind">
         <span className="walkthrough-kind-label">{level === "simple" ? "In plain words" : "Technical version"}</span>
         <span className="walkthrough-kind-source">written by AI from the paper</span>
-        <span className="walkthrough-badge" data-status="SUPPORTED">Checked against the paper</span>
+        {doubtful ? <span className="walkthrough-badge" data-status="PARTIALLY_SUPPORTED">{doubtful === 1 ? "1 sentence" : `${doubtful} sentences`} did not pass the check</span>
+          : <span className="walkthrough-badge" data-status="SUPPORTED">Checked against the paper</span>}
       </div>
       {paragraphs(chapter[level]).map((claims, part) => (
         <p key={`${level}-${part}`} className="walkthrough-text">
@@ -104,10 +120,10 @@ function Chapter({ chapter, onSource, pageOf }: { chapter: LaunchChapter; onSour
           <small>An illustration to help, not a claim from the paper.</small>
         </aside>
       ) : null}
-      {chapter.diagram && chapter.steps.length ? <Steps chapter={chapter} onSource={onSource} pageOf={pageOf} /> : null}
+      {chapter.diagram && chapter.steps.length ? <Steps chapter={chapter} reviewed={reviewed} onSource={onSource} pageOf={pageOf} /> : null}
       {chapter.widgets.length ? (
         <div className="walkthrough-widgets">
-          <p className="walkthrough-diagram-note">These panels were entered by hand and reviewed by a person, not by the automatic check.</p>
+          <p className="walkthrough-diagram-note">{reviewed ? "These panels were entered by hand and reviewed by a person, not by the automatic check." : "These panels were entered by hand. The automatic check does not cover them."}</p>
           {chapter.widgets.map((widget, index) => <Widget key={index} widget={widget} onSource={onSource} />)}
         </div>
       ) : null}
@@ -126,7 +142,7 @@ function Chapter({ chapter, onSource, pageOf }: { chapter: LaunchChapter; onSour
               <dt>{entry.term}</dt>
               <dd>
                 {entry.definition}{" "}
-                <SourceButton claim={{ text: `${entry.term}: ${entry.definition}`, sourceIds: entry.evidence_ids }} onSource={onSource} pageOf={pageOf} />
+                <SourceButton claim={{ text: `${entry.term}: ${entry.definition}`, sourceIds: entry.evidence_ids, status: entry.status, rationale: entry.rationale }} onSource={onSource} pageOf={pageOf} />
                 <em>{originLabel(entry.origin)}</em>
               </dd>
             </div>
@@ -137,13 +153,13 @@ function Chapter({ chapter, onSource, pageOf }: { chapter: LaunchChapter; onSour
   );
 }
 
-function Steps({ chapter, onSource, pageOf }: { chapter: LaunchChapter; onSource: OnSource; pageOf: PageOf }) {
+function Steps({ chapter, reviewed, onSource, pageOf }: { chapter: LaunchChapter; reviewed: boolean; onSource: OnSource; pageOf: PageOf }) {
   const [index, setIndex] = useState(0);
   const last = chapter.steps.length - 1;
   const step = chapter.steps[index];
   return (
     <div className="walkthrough-steps">
-      <p className="walkthrough-diagram-note">A sketch of the idea, drawn by PaperLens. It is not a figure from the paper. Reviewed by a person, not by the automatic check.</p>
+      <p className="walkthrough-diagram-note">A sketch of the idea, drawn by PaperLens. It is not a figure from the paper. {reviewed ? "Reviewed by a person, not by the automatic check." : "The captions are checked. The drawing is not."}</p>
       <StepDiagram diagram={chapter.diagram!} step={step} />
       <div className="walkthrough-step-controls">
         <button type="button" className="secondary-button" onClick={() => setIndex(index - 1)} disabled={index === 0}>Previous step</button>
@@ -151,7 +167,7 @@ function Steps({ chapter, onSource, pageOf }: { chapter: LaunchChapter; onSource
         <span>Step {index + 1} of {chapter.steps.length}</span>
       </div>
       <p className="walkthrough-caption" aria-live="polite">
-        {step.caption} <SourceButton claim={{ text: step.caption, sourceIds: step.evidence_ids }} onSource={onSource} pageOf={pageOf} />
+        {step.caption} <SourceButton claim={{ text: step.caption, sourceIds: step.evidence_ids, status: step.status, rationale: step.rationale }} onSource={onSource} pageOf={pageOf} />
       </p>
     </div>
   );

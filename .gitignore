@@ -8,6 +8,7 @@ __pycache__/
 *.db
 *.tsbuildinfo
 data/papers/
+data/explain/
 .pytest_cache/
 evaluation-results/
 node_modules/

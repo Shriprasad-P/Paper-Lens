@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from ..app.models.document import Evidence, EvidenceType
-from ..app.models.walkthrough import ChapterKind
-from ..app.walkthrough.planner import _TITLES, ChapterPlan
+from ..models.document import Evidence, EvidenceType
+from ..models.walkthrough import ChapterKind
+from ..walkthrough.planner import _TITLES, ChapterPlan
 
 MIN_PARAGRAPH_CHARS = 40
 _CONCEPT_KINDS = {ChapterKind.INTUITION, ChapterKind.HOW_IT_WORKS}

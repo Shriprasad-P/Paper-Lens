@@ -4,9 +4,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from backend.launch.excerpts import MAX_EXCERPT_CHARS, best_excerpt, quoted_excerpt
+from backend.app.explain.excerpts import MAX_EXCERPT_CHARS, best_excerpt, quoted_excerpt
 from backend.launch.export import ExportBlocked, export_paper
-from backend.launch.claims import chapter_claims
+from backend.app.explain.claims import chapter_claims
 from backend.launch.pipeline import build_draft, check_draft, load_draft
 from backend.launch.review import approve, write_review
 from backend.tests.launch_fakes import LONG, FakeChecker, FakeDatabase, FakeWriter
